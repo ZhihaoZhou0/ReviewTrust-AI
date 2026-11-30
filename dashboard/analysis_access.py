@@ -16,6 +16,8 @@ PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 
 B1_PATH = PROCESSED_DIR / "product_rating_comparison.csv"
 B2_PATH = PROCESSED_DIR / "product_pros_cons_cards.csv"
+MCAULEY_B1_PATH = PROCESSED_DIR / "mcauley_product_rating_comparison.csv"
+MCAULEY_B2_PATH = PROCESSED_DIR / "mcauley_product_pros_cons_cards.csv"
 
 
 @dataclass(frozen=True)
@@ -55,48 +57,43 @@ def _parse_aspects(value: Any) -> list[dict[str, Any]]:
     return [item for item in parsed if isinstance(item, dict)]
 
 
+def _available_tables(*paths: Path) -> list[pd.DataFrame]:
+    """Read the original output and optional McAuley output without overwriting either."""
+    return [pd.read_csv(path, dtype={"asin": str}) for path in paths if path.exists()]
+
+
 def load_reliability_results() -> dict[str, ReliabilityResult]:
-    """Load product-level B1 results indexed by ASIN."""
-    if not B1_PATH.exists():
-        return {}
-
-    df = pd.read_csv(B1_PATH, dtype={"asin": str})
-
-    results = {}
-
-    for row in df.itertuples(index=False):
-        results[row.asin] = ReliabilityResult(
-            asin=row.asin,
-            review_count=int(row.review_count),
-            original_rating=float(row.original_rating),
-            deduplicated_rating=float(row.deduplicated_rating),
-            adjusted_rating=float(row.adjusted_rating),
-            rating_difference=float(row.rating_difference),
-            adjusted_review_count=int(row.adjusted_review_count),
-            adjusted_review_percentage=float(
-                row.adjusted_review_percentage
-            ),
-        )
-
+    """Merge independent B1 outputs, preserving original DataHive precedence."""
+    results: dict[str, ReliabilityResult] = {}
+    for df in _available_tables(B1_PATH, MCAULEY_B1_PATH):
+        for row in df.itertuples(index=False):
+            if row.asin in results:
+                continue  # Do not overwrite precomputed DataHive results.
+            results[row.asin] = ReliabilityResult(
+                asin=row.asin,
+                review_count=int(row.review_count),
+                original_rating=float(row.original_rating),
+                deduplicated_rating=float(row.deduplicated_rating),
+                adjusted_rating=float(row.adjusted_rating),
+                rating_difference=float(row.rating_difference),
+                adjusted_review_count=int(row.adjusted_review_count),
+                adjusted_review_percentage=float(row.adjusted_review_percentage),
+            )
     return results
 
 
 def load_pros_cons_results() -> dict[str, ProsConsResult]:
-    """Load product-level B2 results indexed by ASIN."""
-    if not B2_PATH.exists():
-        return {}
-
-    df = pd.read_csv(B2_PATH, dtype={"asin": str})
-
-    results = {}
-
-    for row in df.itertuples(index=False):
-        results[row.asin] = ProsConsResult(
-            asin=row.asin,
-            n_text_reviews=int(row.n_text_reviews),
-            pros=_parse_aspects(row.pros),
-            cons=_parse_aspects(row.cons),
-            method_version=str(row.method_version),
-        )
-
+    """Merge independent B2 outputs, preserving original DataHive precedence."""
+    results: dict[str, ProsConsResult] = {}
+    for df in _available_tables(B2_PATH, MCAULEY_B2_PATH):
+        for row in df.itertuples(index=False):
+            if row.asin in results:
+                continue
+            results[row.asin] = ProsConsResult(
+                asin=row.asin,
+                n_text_reviews=int(row.n_text_reviews),
+                pros=_parse_aspects(row.pros),
+                cons=_parse_aspects(row.cons),
+                method_version=str(row.method_version),
+            )
     return results

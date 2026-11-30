@@ -407,8 +407,15 @@ st.session_state.setdefault("explore_mode", "browse")
 st.session_state.setdefault("browse_visible_count", 8)
 hero_asins = ("B085DVHQ57", "B097CNMZF5", "B0014BYHJE")
 hero_products = [products_by_asin[asin] for asin in hero_asins if asin in products_by_asin]
-hero_products.extend(product for product in products if product.image_url and product not in hero_products)
-hero_products = hero_products[:3]
+# Pick at most three hero products without scanning and storing every image-backed item.
+# A full-list extension becomes quadratic as the catalog grows.
+hero_asin_set = {product.asin for product in hero_products}
+for product in products:
+    if len(hero_products) >= 3:
+        break
+    if product.image_url and product.asin not in hero_asin_set:
+        hero_products.append(product)
+        hero_asin_set.add(product.asin)
 hero_visual = ''.join(f'<div class="rt-hero-product item-{index}">{product_image(product)}</div>' for index, product in enumerate(hero_products))
 st.markdown('<div id="product-pages" class="rt-jump-target"></div>', unsafe_allow_html=True)
 with st.container(key="page_navigation"):
