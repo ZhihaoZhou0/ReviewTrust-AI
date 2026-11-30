@@ -1,3 +1,5 @@
 **
 !Dockerfile.airflow
 !requirements-pipeline.txt
+
+!requirements-analytics.txt

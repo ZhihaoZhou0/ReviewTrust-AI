@@ -21,10 +21,23 @@ def run_monitor() -> dict:
         options="-c default_transaction_read_only=on",
     ) as conn:
         with conn.cursor() as cursor:
-            cursor.execute("SELECT COUNT(*) FROM reviewtrust.products")
-            product_count = cursor.fetchone()[0]
-            cursor.execute("SELECT COUNT(*) FROM reviewtrust.reviews")
-            review_count = cursor.fetchone()[0]
+            counts = {}
+            for table in ("products", "reviews"):
+                cursor.execute(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_schema = 'reviewtrust' AND table_name = %s
+                          AND column_name = 'source_dataset'
+                    )
+                    """,
+                    (table,),
+                )
+                where = " WHERE source_dataset = 'datahive'" if cursor.fetchone()[0] else ""
+                cursor.execute(f"SELECT COUNT(*) FROM reviewtrust.{table}{where}")
+                counts[table] = cursor.fetchone()[0]
+            product_count = counts["products"]
+            review_count = counts["reviews"]
             cursor.execute(
                 "SELECT status, COUNT(*) FROM reviewtrust.etl_batches GROUP BY status"
             )

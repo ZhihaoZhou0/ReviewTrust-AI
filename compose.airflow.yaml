@@ -105,6 +105,8 @@ services:
       # Mount existing ETL modules as read-only.
       # This prevents Airflow from modifying source code.
       - ./pipeline:/opt/reviewtrust/pipeline:ro
+      - ./database:/opt/reviewtrust/database:ro
+      - ./nlp:/opt/reviewtrust/nlp:ro
 
       # Share raw and processed datasets with Airflow.
       # Read-write access is required because cleaning

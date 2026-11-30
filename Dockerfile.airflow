@@ -32,7 +32,8 @@ FROM apache/airflow:3.3.2-python3.12
 #
 # Version constraints prevent unintended major upgrades.
 
-COPY requirements-pipeline.txt /tmp/requirements-pipeline.txt
+COPY requirements-pipeline.txt requirements-analytics.txt /tmp/
 RUN pip install --no-cache-dir \
     "apache-airflow==3.3.2" \
-    -r /tmp/requirements-pipeline.txt
+    -r /tmp/requirements-pipeline.txt \
+    -r /tmp/requirements-analytics.txt

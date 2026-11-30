@@ -254,9 +254,13 @@ After removing the constraint and rerunning the loader:
 - All three batches were marked completed.
 - The test database contained 30,000 reviews.
 
-### Airflow End-to-End Test
+### Original DataHive Airflow End-to-End Test
 
-The main Airflow DAG completed successfully.
+This run captured the original five-task DataHive DAG. See
+[Airflow, incremental ETL and database ERD](airflow-incremental.md) for the
+current nine-task multi-source DAG and its verification results.
+
+The original DAG completed successfully.
 
 - Successful tasks: 5/5
 - Development database reviews: 255,966

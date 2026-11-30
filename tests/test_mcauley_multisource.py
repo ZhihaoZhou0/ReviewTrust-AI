@@ -1,6 +1,7 @@
 """Offline fixture tests for McAuley subset validation and deterministic sample."""
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -47,12 +48,50 @@ def test_prepare_is_repeatable_and_preserves_only_matching_records(tmp_path: Pat
         for i in range(15):
             obj = {"parent_asin": "B001234567" if i < 12 else "B009999999", "rating": (i % 5) + 1, "title": f"Review {i}", "text": "Genuine review text", "timestamp": 1609459200000 + 86400000 * i}
             f.write(json.dumps(obj) + "\n")
+            if i == 0:
+                f.write(json.dumps(obj) + "\n")
     meta_path.write_text(json.dumps({"parent_asin": "B001234567", "title": "Item", "average_rating": 4.4, "rating_number": 40}) + "\n", encoding="utf-8")
     out = tmp_path / "processed"
     report = tmp_path / "report.json"
-    first = prepare(review_path, meta_path, limit=6, seed=706, candidate_limit=15, output_dir=out, report_path=report)
+    first = prepare(review_path, meta_path, limit=12, seed=706, candidate_limit=16, output_dir=out, report_path=report)
     original = (out / "mcauley_reviews_clean.csv").read_bytes()
-    second = prepare(review_path, meta_path, limit=6, seed=706, candidate_limit=15, output_dir=out, report_path=report)
+    second = prepare(review_path, meta_path, limit=12, seed=706, candidate_limit=16, output_dir=out, report_path=report)
     assert original == (out / "mcauley_reviews_clean.csv").read_bytes()
-    assert first["prepared_reviews"] == second["prepared_reviews"] == 6
+    assert first["prepared_reviews"] == second["prepared_reviews"] == 12
+    with (out / "mcauley_reviews_clean.csv").open(newline="") as stream:
+        hashes = {row["source_row_hash"] for row in csv.DictReader(stream)}
+    assert len(hashes) == 12
     assert first["prepared_products"] == 1
+
+
+def test_prepare_checkpoint_detects_source_timestamp_and_missing_output(tmp_path, capsys):
+    import os
+
+    reviews = tmp_path / "reviews.jsonl"
+    metadata = tmp_path / "metadata.jsonl"
+    report = tmp_path / "report.json"
+    reviews.write_text(json.dumps({
+        "parent_asin": "B001234567", "rating": 5, "text": "Genuine review",
+        "timestamp": 1609459200000,
+    }) + "\n")
+    metadata.write_text(json.dumps({
+        "parent_asin": "B001234567", "title": "Item",
+        "average_rating": 4.4, "rating_number": 40,
+    }) + "\n")
+
+    options = dict(limit=1, seed=706, candidate_limit=1, output_dir=tmp_path,
+                   report_path=report, if_changed=True)
+    first = prepare(reviews, metadata, **options)
+    capsys.readouterr()
+    assert prepare(reviews, metadata, **options) == first
+    assert "source files unchanged" in capsys.readouterr().out
+
+    stat = reviews.stat()
+    os.utime(reviews, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+    changed = prepare(reviews, metadata, **options)
+    assert changed["input_version"] != first["input_version"]
+
+    output = tmp_path / "mcauley_reviews_clean.csv"
+    output.unlink()
+    prepare(reviews, metadata, **options)
+    assert output.is_file()

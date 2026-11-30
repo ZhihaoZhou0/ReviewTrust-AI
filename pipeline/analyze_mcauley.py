@@ -11,6 +11,7 @@ analysis outputs consumed by dashboard.analysis_access.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from datetime import datetime, timezone
@@ -60,7 +61,7 @@ def select_eligible_reviews(connection: psycopg.Connection, min_reviews: int = 1
         )
         SELECT r.source_row_number, r.source_row_hash, r.source_review_id,
                r.asin, r.body, r.stars, r.found_helpful,
-               r.verified_purchase, r.review_date
+               r.verified_purchase, r.review_date, r.loaded_at
         FROM reviewtrust.reviews AS r
         JOIN eligible AS e ON e.asin = r.asin
         WHERE r.source_dataset = %(source)s
@@ -128,6 +129,8 @@ def db_connect() -> psycopg.Connection:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--min-reviews", type=int, default=10)
+    parser.add_argument("--if-changed", action="store_true")
+    parser.add_argument("--report", type=Path, default=REPORT)
     args = parser.parse_args()
     if args.min_reviews < 2:
         parser.error("--min-reviews must be >= 2")
@@ -135,9 +138,19 @@ def main() -> None:
     with db_connect() as connection:
         frame = select_eligible_reviews(connection, min_reviews=args.min_reviews)
     print(f"Selected {frame['asin'].nunique() if not frame.empty else 0} products and {len(frame)} reviews")
+    # Include each row's load/update timestamp and identity so that a
+    # membership change also invalidates the checkpoint.
+    snapshot = frame[["source_row_number", "source_row_hash", "loaded_at"]]
+    version = hashlib.sha256(snapshot.to_csv(index=False).encode()).hexdigest()
+    if args.if_changed and all(path.is_file() for path in (args.report, B1_OUTPUT, B2_OUTPUT)):
+        previous = json.loads(args.report.read_text(encoding="utf-8"))
+        if previous.get("input_version") == version and previous.get("min_reviews_per_product") == args.min_reviews:
+            print("McAuley analytics inputs unchanged; keeping B1/B2 outputs")
+            return
+
     b1, b2, stats = analyze_reviews(frame)
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    args.report.parent.mkdir(parents=True, exist_ok=True)
 
     # Write atomic files so a failed run cannot erase previous results.
     for data, path in [(b1, B1_OUTPUT), (b2, B2_OUTPUT)]:
@@ -150,6 +163,7 @@ def main() -> None:
 
     report = {
         "dataset": SOURCE,
+        "input_version": version,
         "min_reviews_per_product": args.min_reviews,
         "selection": "source-only products; mixed-source ASINs excluded",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -159,7 +173,12 @@ def main() -> None:
         "files": [str(B1_OUTPUT.relative_to(ROOT)), str(B2_OUTPUT.relative_to(ROOT))],
         "limitations": "This is a selected subset; results do not represent every McAuley product.",
     }
-    REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    checkpoint = args.report.with_suffix(".tmp")
+    try:
+        checkpoint.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        checkpoint.replace(args.report)
+    finally:
+        checkpoint.unlink(missing_ok=True)
     print(json.dumps(report, indent=2))
 
 

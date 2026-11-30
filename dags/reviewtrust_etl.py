@@ -1,14 +1,4 @@
-"""
-ReviewTrust AI - Airflow ETL Orchestration.
-
-This DAG coordinates the existing data engineering pipeline:
-
-    Extract Check -> Clean -> Validate -> Incremental Load -> Monitor
-
-Airflow is responsible for task dependencies, retries, scheduling,
-and logging. Data transformation and loading logic remain in the
-pipeline package so they can also run independently of Airflow.
-"""
+"""Run the DataHive snapshot and McAuley sample through ReviewTrust ETL."""
 
 import json
 import subprocess
@@ -30,7 +20,7 @@ PROCESSED = ROOT / "data/processed"
 REPORT = PROCESSED / "cleaning-report.json"
 
 
-def run_module(module):
+def run_module(module, *args):
     """
     Execute an existing Python module as a subprocess.
 
@@ -41,7 +31,7 @@ def run_module(module):
     Airflow interprets that exception as a task failure.
     """
     subprocess.run(
-        [sys.executable, "-m", module],
+        [sys.executable, "-m", module, *args],
         cwd=ROOT,
         check=True,
     )
@@ -72,7 +62,7 @@ def run_module(module):
     tags=["reviewtrust", "data-engineering"],
 )
 def reviewtrust_etl():
-    """Define the five tasks in the ETL workflow."""
+    """Orchestrate the historical snapshot and the McAuley sample."""
 
     @task
     def extract_check():
@@ -167,10 +157,37 @@ def reviewtrust_etl():
         """
         run_module("pipeline.monitor")
 
+    @task
+    def mcauley_prepare():
+        run_module(
+            "pipeline.mcauley_multisource", "prepare", "--limit", "20000",
+            "--seed", "706", "--if-changed", "--report", str(PROCESSED / "mcauley-ingestion-report.json"),
+        )
+
+    @task
+    def mcauley_load():
+        run_module("pipeline.mcauley_multisource", "load")
+
+    @task
+    def mcauley_verify():
+        run_module("pipeline.mcauley_multisource", "verify")
+
+    @task
+    def mcauley_refresh():
+        run_module(
+            "pipeline.analyze_mcauley", "--if-changed",
+            "--report", str(PROCESSED / "mcauley-analysis-report.json"),
+        )
+
     # Define the execution order explicitly.
     # Airflow runs each downstream task only after the
     # upstream task finishes successfully.
-    extract_check() >> clean() >> validate() >> incremental_load() >> monitor()
+    datahive_load = incremental_load()
+    datahive_monitor = monitor()
+    extract_check() >> clean() >> validate() >> datahive_load >> datahive_monitor
+    prepared = mcauley_prepare()
+    loaded = mcauley_load()
+    [datahive_monitor, prepared] >> loaded >> mcauley_verify() >> mcauley_refresh()
 
 
 # Instantiate the DAG so Airflow can discover it.

@@ -286,6 +286,11 @@ def run_incremental(batch_size=10000, max_batches=None):
         raise FileNotFoundError(REVIEWS_CSV)
 
     with get_connection() as conn:
+        # Upgrade legacy snapshots that still enforced review-content uniqueness.
+        # The current schema retains repeated reviews at distinct source positions.
+        with conn.transaction():
+            for filename in ("schema.sql", "etl_batches.sql"):
+                conn.execute((ROOT / "database" / filename).read_text(encoding="utf-8"))
 
         # Load valid product IDs for foreign-key validation.
         product_asins = {

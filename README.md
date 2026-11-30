@@ -227,9 +227,27 @@ To run the Airflow services in addition to the database:
 docker compose -f compose.yaml -f compose.airflow.yaml up -d --build
 ```
 
-Open `http://localhost:8080` and manually trigger the `reviewtrust_etl` DAG. It is intentionally unscheduled for the historical snapshot and contains five tasks for source verification, cleaning, validation, loading, and monitoring.
+Open `http://localhost:8080` and trigger `reviewtrust_etl` after completing
+the historical database setup above. The DAG validates and loads DataHive,
+prepares the McAuley All_Beauty sample, then loads, verifies and refreshes its
+B1/B2 dashboard outputs. Set `POSTGRES_PORT` when the default host port 5433
+is occupied. Docker tasks connect to `db:5432`.
 
-Airflow is **not required** merely to view an already populated dashboard.
+See [Airflow, incremental ETL and database ERD](docs/airflow-incremental.md)
+for the DAG dependencies, source files and verification steps.
+
+## Data Engineering Principles
+
+| Principle | Airflow and PostgreSQL implementation |
+|---|---|
+| Scalability | DataHive reviews are validated in batches, and Polars uses typed columns for McAuley validation. |
+| Modularity | Airflow schedules Python modules that can also run from the terminal. |
+| Reusability | Both importers share the cleaned column contract. McAuley analytics reuse the existing B1/B2 functions. |
+| Observability | Airflow logs task outcomes and retries. PostgreSQL stores DataHive batch checkpoints. |
+| Data Governance | Rows carry source labels and original row positions. Foreign keys enforce valid review-to-product links. |
+| Reliability | Transactional loads and guarded upserts make retries safe. Analytics record an input checkpoint after writing both outputs. |
+| Efficiency | PostgreSQL COPY stages incoming records, indexes support key lookups, and unchanged B1/B2 inputs reuse prior results. |
+| Security | Docker binds host-facing ports to loopback, reads database settings from environment variables and mounts pipeline code read-only. |
 
 ## Evaluation Notes
 
