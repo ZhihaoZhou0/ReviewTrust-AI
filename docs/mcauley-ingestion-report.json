@@ -1,0 +1,25 @@
+{
+  "dataset": "mcauley_all_beauty_2023",
+  "polars_transformation_applied": true,
+  "source_review_file": "E:\\IDS706 projects\\ReviewTrust-AI\\data\\raw\\mcauley\\All_Beauty.jsonl",
+  "source_metadata_file": "E:\\IDS706 projects\\ReviewTrust-AI\\data\\raw\\mcauley\\meta_All_Beauty.jsonl",
+  "sampling": {
+    "method": "deterministic_sha256_priority_after_quality_filter",
+    "seed": 706,
+    "candidate_limit": 80000,
+    "selected_reviews": 20000
+  },
+  "source_review_counts": {
+    "source_review_lines": 701528,
+    "valid_review_rows": 700808,
+    "rejected_missing_or_invalid_required_fields": 720
+  },
+  "source_metadata_counts": {
+    "source_metadata_lines": 112590,
+    "matched_valid_products": 34845
+  },
+  "matched_candidate_reviews": 79995,
+  "prepared_products": 12882,
+  "prepared_reviews": 20000,
+  "notes": "Only records with valid product metadata are included. Sampling is reproducible, not necessarily representative of the complete category after quality filtering."
+}
