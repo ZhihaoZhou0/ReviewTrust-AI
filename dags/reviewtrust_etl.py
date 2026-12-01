@@ -18,6 +18,7 @@ ROOT = Path("/opt/reviewtrust")
 RAW = ROOT / "data/raw"
 PROCESSED = ROOT / "data/processed"
 REPORT = PROCESSED / "cleaning-report.json"
+MCAULEY_SAMPLE_SIZE = 20_000
 
 
 def run_module(module, *args):
@@ -145,6 +146,16 @@ def reviewtrust_etl():
         Inserts and successful checkpoints share one transaction
         to support safe recovery after a failure.
         """
+        # Bootstrap the product catalog before loading reviews into a fresh database.
+        subprocess.run(
+            [
+                "psql", "-X", "-w", "-v", "ON_ERROR_STOP=1", "--single-transaction",
+                "-f", "database/schema.sql", "-f", "database/etl_batches.sql",
+                "-f", "database/migrate_multisource.sql", "-f", "database/load_datahive_products.sql",
+            ],
+            cwd=ROOT,
+            check=True,
+        )
         run_module("pipeline.incremental")
 
     @task
@@ -160,7 +171,7 @@ def reviewtrust_etl():
     @task
     def mcauley_prepare():
         run_module(
-            "pipeline.mcauley_multisource", "prepare", "--limit", "20000",
+            "pipeline.mcauley_multisource", "prepare", "--limit", str(MCAULEY_SAMPLE_SIZE),
             "--seed", "706", "--if-changed", "--report", str(PROCESSED / "mcauley-ingestion-report.json"),
         )
 
@@ -170,7 +181,7 @@ def reviewtrust_etl():
 
     @task
     def mcauley_verify():
-        run_module("pipeline.mcauley_multisource", "verify")
+        run_module("pipeline.mcauley_multisource", "verify", "--expected-sample-size", str(MCAULEY_SAMPLE_SIZE))
 
     @task
     def mcauley_refresh():

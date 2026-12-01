@@ -63,6 +63,7 @@ def main() -> int:
     command = [
         psql, "-X", "-v", "ON_ERROR_STOP=1", "-1",
         "-f", "database/schema.sql", "-f", "database/etl_batches.sql",
+        "-f", "database/migrate_multisource.sql", "-f", "database/load_datahive_products.sql",
         "-f", "database/load_snapshot.sql",
     ]
     try:

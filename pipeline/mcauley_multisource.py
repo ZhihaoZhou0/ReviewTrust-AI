@@ -476,8 +476,17 @@ def load(*, output_dir: Path = PROCESSED, allow_review_updates: bool = False):
     print(f"McAuley load complete: {inserted_products} new products, {written_reviews} inserted or updated reviews. Reruns do not duplicate rows.")
 
 
-def verify():
+def verify(*, expected_sample_size: int | None = None):
+    prepared = None
+    if expected_sample_size is not None:
+        prepared = csv_rows(REVIEW_CSV, REVIEW_OUTPUT)
+        if expected_sample_size <= 0 or len(prepared) != expected_sample_size:
+            raise ValueError(f"Expected {expected_sample_size} prepared McAuley reviews, found {len(prepared)}")
+        if len({row["source_row_number"] for row in prepared}) != len(prepared):
+            raise ValueError("Prepared McAuley sample has duplicate source positions")
+
     with get_connection() as conn:
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         with conn.cursor() as cur:
             cur.execute("SELECT source_dataset, COUNT(*) FROM reviewtrust.reviews GROUP BY source_dataset ORDER BY source_dataset")
             print("Reviews by source:", cur.fetchall())
@@ -489,6 +498,26 @@ def verify():
             cur.execute("SELECT COUNT(*) FROM reviewtrust.reviews WHERE source_dataset=%s", (DATASET,))
             if not cur.fetchone()[0] or orphans:
                 raise ValueError("McAuley reviews are missing or orphan reviews exist")
+            if prepared is not None:
+                cur.execute(
+                    """
+                    SELECT COUNT(*)
+                    FROM unnest(%s::bigint[], %s::char(64)[]) AS sample(row_number, row_hash)
+                    JOIN reviewtrust.reviews AS r
+                      ON r.source_row_number = sample.row_number
+                     AND r.source_row_hash = sample.row_hash
+                     AND r.source_dataset = %s
+                    """,
+                    (
+                        [int(row["source_row_number"]) for row in prepared],
+                        [row["source_row_hash"] for row in prepared],
+                        DATASET,
+                    ),
+                )
+                matched = cur.fetchone()[0]
+                print(f"Prepared McAuley sample verified: {matched}/{expected_sample_size} reviews")
+                if matched != expected_sample_size:
+                    raise ValueError("Prepared McAuley reviews are missing or differ from PostgreSQL")
 
 
 def main():
@@ -507,7 +536,8 @@ def main():
         "--allow-review-updates", action="store_true",
         help="Apply review edits only from a snapshot with stable source row positions",
     )
-    sub.add_parser("verify", help="Print source counts and orphan check")
+    verifier = sub.add_parser("verify", help="Verify database integrity and optionally match the prepared sample")
+    verifier.add_argument("--expected-sample-size", type=int)
     args = parser.parse_args()
     if args.command == "prepare":
         review_file = args.reviews_path or download_if_missing(REVIEW_URL, RAW / "All_Beauty.jsonl")
@@ -519,7 +549,7 @@ def main():
     elif args.command == "load":
         load(allow_review_updates=args.allow_review_updates)
     else:
-        verify()
+        verify(expected_sample_size=args.expected_sample_size)
 
 
 if __name__ == "__main__":
