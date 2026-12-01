@@ -1,0 +1,11 @@
+source_dataset,stars,reviews,source_reviews,share_pct
+datahive,1,3064,255966,1.197
+datahive,2,3350,255966,1.309
+datahive,3,12825,255966,5.010
+datahive,4,43556,255966,17.016
+datahive,5,193171,255966,75.467
+mcauley_all_beauty_2023,1,2957,20000,14.785
+mcauley_all_beauty_2023,2,1192,20000,5.960
+mcauley_all_beauty_2023,3,1654,20000,8.270
+mcauley_all_beauty_2023,4,2180,20000,10.900
+mcauley_all_beauty_2023,5,12017,20000,60.085

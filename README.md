@@ -224,17 +224,21 @@ docker compose stop
 To run the Airflow services in addition to the database:
 
 ```bash
-docker compose -f compose.yaml -f compose.airflow.yaml up -d --build
+docker compose -f compose.yaml -f compose.airflow.yaml up -d --build --wait
 ```
 
-Open `http://localhost:8080` and trigger `reviewtrust_etl` after completing
-the historical database setup above. The DAG validates and loads DataHive,
-prepares the McAuley All_Beauty sample, then loads, verifies and refreshes its
-B1/B2 dashboard outputs. Set `POSTGRES_PORT` when the default host port 5433
-is occupied. Docker tasks connect to `db:5432`.
+Place the pinned DataHive CSVs in `data/raw/`, then open
+`http://localhost:8080` and trigger `reviewtrust_etl`. The DAG can initialize
+an empty PostgreSQL database, incrementally load DataHive, then load and
+verify the McAuley All_Beauty sample before refreshing its B1/B2 dashboard
+outputs. Set `POSTGRES_PORT` or `AIRFLOW_PORT` to change the default host
+ports of 5433 and 8080. Docker tasks connect to `db:5432`.
 
 See [Airflow, incremental ETL and database ERD](docs/airflow-incremental.md)
 for the DAG dependencies, source files and verification steps.
+
+See [SQL Analytics and Data Quality](docs/sql-data-quality.md) for the six
+PostgreSQL queries, exported results, charts, and interpretation.
 
 ## Data Engineering Principles
 

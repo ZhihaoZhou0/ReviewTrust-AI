@@ -1,0 +1,3 @@
+source_dataset,reviews,missing_review_ratings,out_of_range_review_ratings,missing_review_dates,future_review_dates,orphan_reviews,first_review_date,last_review_date,catalog_products,missing_catalog_ratings,out_of_range_catalog_ratings
+datahive,255966,0,0,0,0,0,1999-07-12,2025-07-17,2727,0,0
+mcauley_all_beauty_2023,20000,0,0,0,0,0,2002-10-21,2023-09-01,12881,0,0

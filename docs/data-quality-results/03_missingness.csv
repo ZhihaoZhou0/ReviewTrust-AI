@@ -1,0 +1,15 @@
+source_dataset,field,reviews,missing_count,missing_pct
+datahive,body,255966,211,0.082
+datahive,found_helpful,255966,0,0.000
+datahive,review_title,255966,1333,0.521
+datahive,review_url,255966,0,0.000
+datahive,user_id,255966,1333,0.521
+datahive,variation,255966,43277,16.907
+datahive,verified_purchase,255966,2423,0.947
+mcauley_all_beauty_2023,body,20000,0,0.000
+mcauley_all_beauty_2023,found_helpful,20000,0,0.000
+mcauley_all_beauty_2023,review_title,20000,0,0.000
+mcauley_all_beauty_2023,review_url,20000,20000,100.000
+mcauley_all_beauty_2023,user_id,20000,0,0.000
+mcauley_all_beauty_2023,variation,20000,20000,100.000
+mcauley_all_beauty_2023,verified_purchase,20000,0,0.000

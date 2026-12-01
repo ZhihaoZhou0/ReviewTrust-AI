@@ -1,0 +1,5 @@
+Reviews by source: [('datahive', 255966), ('mcauley_all_beauty_2023', 20000)]
+Products by source: [('datahive', 2727), ('mcauley_all_beauty_2023', 12881)]
+Orphan reviews: 0
+Prepared McAuley sample verified: 19999/20000 reviews
+Expected verification failure: Prepared McAuley reviews are missing or differ from PostgreSQL

@@ -1,0 +1,76 @@
+2026-12-01T21:40:40.858774Z sql_quality_cold_start / incremental_load / attempt 1: Batch 1: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.872868Z sql_quality_cold_start / incremental_load / attempt 1: Batch 2: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.873026Z sql_quality_cold_start / incremental_load / attempt 1: Batch 3: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.873133Z sql_quality_cold_start / incremental_load / attempt 1: Batch 4: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.873201Z sql_quality_cold_start / incremental_load / attempt 1: Batch 5: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.873250Z sql_quality_cold_start / incremental_load / attempt 1: Batch 6: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.873799Z sql_quality_cold_start / incremental_load / attempt 1: Batch 7: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.873885Z sql_quality_cold_start / incremental_load / attempt 1: Batch 8: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.873966Z sql_quality_cold_start / incremental_load / attempt 1: Batch 9: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874024Z sql_quality_cold_start / incremental_load / attempt 1: Batch 10: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874101Z sql_quality_cold_start / incremental_load / attempt 1: Batch 11: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874174Z sql_quality_cold_start / incremental_load / attempt 1: Batch 12: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874253Z sql_quality_cold_start / incremental_load / attempt 1: Batch 13: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874379Z sql_quality_cold_start / incremental_load / attempt 1: Batch 14: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874437Z sql_quality_cold_start / incremental_load / attempt 1: Batch 15: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874495Z sql_quality_cold_start / incremental_load / attempt 1: Batch 16: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874571Z sql_quality_cold_start / incremental_load / attempt 1: Batch 17: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874635Z sql_quality_cold_start / incremental_load / attempt 1: Batch 18: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874705Z sql_quality_cold_start / incremental_load / attempt 1: Batch 19: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874774Z sql_quality_cold_start / incremental_load / attempt 1: Batch 20: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874840Z sql_quality_cold_start / incremental_load / attempt 1: Batch 21: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874933Z sql_quality_cold_start / incremental_load / attempt 1: Batch 22: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.874999Z sql_quality_cold_start / incremental_load / attempt 1: Batch 23: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.875067Z sql_quality_cold_start / incremental_load / attempt 1: Batch 24: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.875112Z sql_quality_cold_start / incremental_load / attempt 1: Batch 25: COMPLETED (input=10000, inserted=10000)
+2026-12-01T21:40:40.875157Z sql_quality_cold_start / incremental_load / attempt 1: Batch 26: COMPLETED (input=5966, inserted=5966)
+2026-12-01T21:40:45.224119Z sql_quality_cold_start / monitor / attempt 1: Products: 2727/2727
+2026-12-01T21:40:45.227490Z sql_quality_cold_start / monitor / attempt 1: Reviews: 255966/255966
+2026-12-01T21:40:45.228100Z sql_quality_cold_start / monitor / attempt 1: Batch status: {'completed': 26}
+2026-12-01T21:41:06.905110Z sql_quality_cold_start / mcauley_load / attempt 1: McAuley load complete: 12881 new products, 20000 inserted or updated reviews. Reruns do not duplicate rows.
+2026-12-01T21:41:10.465762Z sql_quality_cold_start / mcauley_verify / attempt 1: Reviews by source: [('datahive', 255966), ('mcauley_all_beauty_2023', 20000)]
+2026-12-01T21:41:10.468846Z sql_quality_cold_start / mcauley_verify / attempt 1: Products by source: [('datahive', 2727), ('mcauley_all_beauty_2023', 12881)]
+2026-12-01T21:41:10.469270Z sql_quality_cold_start / mcauley_verify / attempt 1: Orphan reviews: 0
+2026-12-01T21:41:10.469919Z sql_quality_cold_start / mcauley_verify / attempt 1: Prepared McAuley sample verified: 20000/20000 reviews
+2026-12-01T21:43:38.618350Z sql_quality_replay / incremental_load / attempt 1: Batch 1: SKIPPED
+2026-12-01T21:43:38.635897Z sql_quality_replay / incremental_load / attempt 1: Batch 2: SKIPPED
+2026-12-01T21:43:38.636484Z sql_quality_replay / incremental_load / attempt 1: Batch 3: SKIPPED
+2026-12-01T21:43:38.637014Z sql_quality_replay / incremental_load / attempt 1: Batch 4: SKIPPED
+2026-12-01T21:43:38.637470Z sql_quality_replay / incremental_load / attempt 1: Batch 5: SKIPPED
+2026-12-01T21:43:38.637853Z sql_quality_replay / incremental_load / attempt 1: Batch 6: SKIPPED
+2026-12-01T21:43:38.638326Z sql_quality_replay / incremental_load / attempt 1: Batch 7: SKIPPED
+2026-12-01T21:43:38.638652Z sql_quality_replay / incremental_load / attempt 1: Batch 8: SKIPPED
+2026-12-01T21:43:38.639961Z sql_quality_replay / incremental_load / attempt 1: Batch 9: SKIPPED
+2026-12-01T21:43:38.640592Z sql_quality_replay / incremental_load / attempt 1: Batch 10: SKIPPED
+2026-12-01T21:43:38.641279Z sql_quality_replay / incremental_load / attempt 1: Batch 11: SKIPPED
+2026-12-01T21:43:38.642796Z sql_quality_replay / incremental_load / attempt 1: Batch 12: SKIPPED
+2026-12-01T21:43:38.644128Z sql_quality_replay / incremental_load / attempt 1: Batch 13: SKIPPED
+2026-12-01T21:43:38.644378Z sql_quality_replay / incremental_load / attempt 1: Batch 14: SKIPPED
+2026-12-01T21:43:38.644996Z sql_quality_replay / incremental_load / attempt 1: Batch 15: SKIPPED
+2026-12-01T21:43:38.645660Z sql_quality_replay / incremental_load / attempt 1: Batch 16: SKIPPED
+2026-12-01T21:43:38.645895Z sql_quality_replay / incremental_load / attempt 1: Batch 17: SKIPPED
+2026-12-01T21:43:38.646244Z sql_quality_replay / incremental_load / attempt 1: Batch 18: SKIPPED
+2026-12-01T21:43:38.646895Z sql_quality_replay / incremental_load / attempt 1: Batch 19: SKIPPED
+2026-12-01T21:43:38.647216Z sql_quality_replay / incremental_load / attempt 1: Batch 20: SKIPPED
+2026-12-01T21:43:38.647656Z sql_quality_replay / incremental_load / attempt 1: Batch 21: SKIPPED
+2026-12-01T21:43:38.647870Z sql_quality_replay / incremental_load / attempt 1: Batch 22: SKIPPED
+2026-12-01T21:43:38.648029Z sql_quality_replay / incremental_load / attempt 1: Batch 23: SKIPPED
+2026-12-01T21:43:38.648216Z sql_quality_replay / incremental_load / attempt 1: Batch 24: SKIPPED
+2026-12-01T21:43:38.648415Z sql_quality_replay / incremental_load / attempt 1: Batch 25: SKIPPED
+2026-12-01T21:43:38.648585Z sql_quality_replay / incremental_load / attempt 1: Batch 26: SKIPPED
+2026-12-01T21:43:44.008471Z sql_quality_replay / monitor / attempt 1: Products: 2727/2727
+2026-12-01T21:43:44.010784Z sql_quality_replay / monitor / attempt 1: Reviews: 255966/255966
+2026-12-01T21:43:44.011088Z sql_quality_replay / monitor / attempt 1: Batch status: {'completed': 26}
+2026-12-01T21:42:00.806668Z sql_quality_replay / mcauley_prepare / attempt 1: McAuley source files unchanged; keeping prepared CSVs
+2026-12-01T21:43:49.833312Z sql_quality_replay / mcauley_load / attempt 1: McAuley load complete: 0 new products, 0 inserted or updated reviews. Reruns do not duplicate rows.
+2026-12-01T21:43:52.389612Z sql_quality_replay / mcauley_verify / attempt 1: Reviews by source: [('datahive', 255966), ('mcauley_all_beauty_2023', 20000)]
+2026-12-01T21:43:52.391002Z sql_quality_replay / mcauley_verify / attempt 1: Products by source: [('datahive', 2727), ('mcauley_all_beauty_2023', 12881)]
+2026-12-01T21:43:52.391123Z sql_quality_replay / mcauley_verify / attempt 1: Orphan reviews: 0
+2026-12-01T21:43:52.391266Z sql_quality_replay / mcauley_verify / attempt 1: Prepared McAuley sample verified: 20000/20000 reviews
+2026-12-01T21:43:58.803298Z sql_quality_replay / mcauley_refresh / attempt 1: McAuley analytics inputs unchanged; keeping B1/B2 outputs
+2026-12-01T21:41:53.646612Z sql_quality_retry_verified / simulate_temporary_failure / attempt 1: Current attempt: 1
+2026-12-01T21:41:53.647029Z sql_quality_retry_verified / simulate_temporary_failure / attempt 1: Simulating a temporary task failure.
+2026-12-01T21:42:10.318006Z sql_quality_retry_verified / simulate_temporary_failure / attempt 2: Current attempt: 2
+2026-12-01T21:42:10.318488Z sql_quality_retry_verified / simulate_temporary_failure / attempt 2: Retry successful. Task recovered automatically.
+2026-12-01T21:42:11.237839Z sql_quality_retry_verified / confirm_recovery / attempt 1: Automatic retry test PASSED.
+2026-12-01T21:42:11.238208Z sql_quality_retry_verified / confirm_recovery / attempt 1: Downstream task executed successfully.

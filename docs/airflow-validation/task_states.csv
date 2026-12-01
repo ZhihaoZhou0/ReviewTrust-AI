@@ -1,0 +1,21 @@
+dag_id,run_id,run_state,task_id,task_state,try_number,started_utc,finished_utc
+reviewtrust_etl,sql_quality_cold_start,success,extract_check,success,1,2026-12-01 21:37:05.382081,2026-12-01 21:37:15.920929
+reviewtrust_etl,sql_quality_cold_start,success,mcauley_prepare,success,1,2026-12-01 21:37:05.382354,2026-12-01 21:39:12.772700
+reviewtrust_etl,sql_quality_cold_start,success,clean,success,1,2026-12-01 21:37:20.202107,2026-12-01 21:39:15.678281
+reviewtrust_etl,sql_quality_cold_start,success,validate,success,1,2026-12-01 21:39:16.423569,2026-12-01 21:39:19.019829
+reviewtrust_etl,sql_quality_cold_start,success,incremental_load,success,1,2026-12-01 21:39:20.954442,2026-12-01 21:40:41.177035
+reviewtrust_etl,sql_quality_cold_start,success,monitor,success,1,2026-12-01 21:40:43.306466,2026-12-01 21:40:45.292704
+reviewtrust_etl,sql_quality_cold_start,success,mcauley_load,success,1,2026-12-01 21:40:47.118859,2026-12-01 21:41:07.062339
+reviewtrust_etl,sql_quality_cold_start,success,mcauley_verify,success,1,2026-12-01 21:41:07.795573,2026-12-01 21:41:10.657926
+reviewtrust_etl,sql_quality_cold_start,success,mcauley_refresh,success,1,2026-12-01 21:41:11.852489,2026-12-01 21:41:24.187327
+reviewtrust_retry_test,sql_quality_retry_verified,success,simulate_temporary_failure,success,2,2026-12-01 21:42:09.892186,2026-12-01 21:42:10.322147
+reviewtrust_retry_test,sql_quality_retry_verified,success,confirm_recovery,success,1,2026-12-01 21:42:10.956300,2026-12-01 21:42:11.238177
+reviewtrust_etl,sql_quality_replay,success,mcauley_prepare,success,1,2026-12-01 21:42:00.093928,2026-12-01 21:42:00.822394
+reviewtrust_etl,sql_quality_replay,success,extract_check,success,1,2026-12-01 21:42:00.097316,2026-12-01 21:42:02.028668
+reviewtrust_etl,sql_quality_replay,success,clean,success,1,2026-12-01 21:42:02.562701,2026-12-01 21:42:36.480933
+reviewtrust_etl,sql_quality_replay,success,validate,success,1,2026-12-01 21:42:38.987749,2026-12-01 21:42:50.908910
+reviewtrust_etl,sql_quality_replay,success,incremental_load,success,1,2026-12-01 21:42:51.962319,2026-12-01 21:43:39.189159
+reviewtrust_etl,sql_quality_replay,success,monitor,success,1,2026-12-01 21:43:41.757286,2026-12-01 21:43:44.074467
+reviewtrust_etl,sql_quality_replay,success,mcauley_load,success,1,2026-12-01 21:43:45.022662,2026-12-01 21:43:49.905009
+reviewtrust_etl,sql_quality_replay,success,mcauley_verify,success,1,2026-12-01 21:43:50.490591,2026-12-01 21:43:52.424343
+reviewtrust_etl,sql_quality_replay,success,mcauley_refresh,success,1,2026-12-01 21:43:53.681236,2026-12-01 21:43:59.142898

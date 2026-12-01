@@ -1,0 +1,7 @@
+source_dataset,check_name,reviews,repeated_keys,rows_in_repeated_keys,excess_rows,excess_pct
+datahive,source_review_id,255966,6577,14847,8270,3.231
+datahive,source_row_hash,255966,3825,7657,3832,1.497
+datahive,source_row_number,255966,0,0,0,0.000
+mcauley_all_beauty_2023,source_review_id,20000,0,0,0,0.000
+mcauley_all_beauty_2023,source_row_hash,20000,0,0,0,0.000
+mcauley_all_beauty_2023,source_row_number,20000,0,0,0,0.000

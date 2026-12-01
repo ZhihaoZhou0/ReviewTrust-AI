@@ -1,0 +1,8 @@
+Replay check: PostgreSQL row counts and ordered fingerprints match before and after the second DAG run.
+Product fields: ASIN, source, source hash, load timestamp.
+Review fields: primary key, source, source position, source hash, load timestamp.
+ETL batch fields: batch ID, status, inserted row count, completion timestamp.
+?column?,count,md5
+etl_batches,26,11c8bc97328c6e1a49a0ddaee23f2b32
+products,15608,e85b2d7e2d6682780452053bb018a2e7
+reviews,275966,16e8430e99ede3a2bd0cccb549048424
