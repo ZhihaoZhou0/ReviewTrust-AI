@@ -182,13 +182,16 @@ WITH monthly AS (
 ), trends AS (
     SELECT c.source_dataset, c.month, coalesce(m.reviews, 0) AS reviews, m.mean_stars,
            c.month IN (c.first_month, c.last_month) AS boundary_month,
-           lag(coalesce(m.reviews, 0), 12) OVER (PARTITION BY c.source_dataset ORDER BY c.month)
-               AS prior_year_reviews
+           lag(coalesce(m.reviews, 0), 12) OVER source_calendar AS prior_year_reviews,
+           lag(c.month IN (c.first_month, c.last_month), 12) OVER source_calendar AS prior_year_boundary
     FROM calendar AS c
     LEFT JOIN monthly AS m USING (source_dataset, month)
+    WINDOW source_calendar AS (PARTITION BY c.source_dataset ORDER BY c.month)
 )
 SELECT source_dataset, month, reviews, mean_stars, boundary_month, prior_year_reviews,
-       round(100.0 * (reviews - prior_year_reviews) / nullif(prior_year_reviews, 0), 2) AS yoy_change_pct
+       CASE WHEN NOT boundary_month AND NOT prior_year_boundary
+            THEN round(100.0 * (reviews - prior_year_reviews) / nullif(prior_year_reviews, 0), 2)
+       END AS yoy_change_pct
 FROM trends
 ORDER BY source_dataset, month;
 
