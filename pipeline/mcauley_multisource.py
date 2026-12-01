@@ -28,6 +28,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import URLError
 from urllib.request import urlopen
 
 from pipeline.clean_dataset import PRODUCT_OUTPUT, REVIEW_OUTPUT
@@ -44,8 +45,9 @@ ASIN_RE = re.compile(r"^[A-Z0-9]{10}$")
 # Original DataHive review row numbers are below one million; the reserved
 # source-specific range keeps the existing UNIQUE(source_row_number) intact.
 ROW_OFFSET = 1_000_000_000
-REVIEW_URL = "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/raw/review_categories/All_Beauty.jsonl"
-META_URL = "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/raw/meta_categories/meta_All_Beauty.jsonl"
+DOWNLOAD_ROOT = "https://hf.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/raw"
+REVIEW_URL = f"{DOWNLOAD_ROOT}/review_categories/All_Beauty.jsonl?download=true"
+META_URL = f"{DOWNLOAD_ROOT}/meta_categories/meta_All_Beauty.jsonl?download=true"
 
 
 def download_if_missing(url: str, destination: Path) -> Path:
@@ -57,10 +59,14 @@ def download_if_missing(url: str, destination: Path) -> Path:
     try:
         print(f"Downloading {url} ...")
         with urlopen(url, timeout=120) as response, part.open("wb") as out:
+            if response.status != 200:
+                raise ValueError(f"Expected a complete download, received HTTP {response.status}")
             shutil.copyfileobj(response, out, length=1024 * 1024)
         if part.stat().st_size == 0:
             raise ValueError("Downloaded an empty file")
         part.replace(destination)
+    except URLError as error:
+        raise RuntimeError(f"Unable to download McAuley data. Place the source file at {destination} and retry.") from error
     finally:
         part.unlink(missing_ok=True)
     return destination
