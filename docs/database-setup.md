@@ -1,6 +1,6 @@
 # Local PostgreSQL and Initial Import
 
-This workflow loads the [pinned DataHive Amazon Reviews snapshot](data-audit.md) for A1, A2, and downstream analysis. The database schema is in [schema.sql](../database/schema.sql), and the transactional import is in [load_snapshot.sql](../database/load_snapshot.sql).
+This workflow loads the [pinned DataHive Amazon Reviews snapshot](data-audit.md) for A1, A2, and downstream analysis. The database schema is in [schema.sql](../database/schema.sql). The transactional import uses [load_datahive_products.sql](../database/load_datahive_products.sql) and [load_snapshot.sql](../database/load_snapshot.sql).
 
 ## Prerequisites
 
