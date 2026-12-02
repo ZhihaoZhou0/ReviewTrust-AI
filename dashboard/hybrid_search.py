@@ -3,9 +3,13 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from dashboard.data_access import Product
 from dashboard.search_ranker import rank_products
-from dashboard.semantic_search import SemanticProductSearch
+
+if TYPE_CHECKING:
+    from dashboard.semantic_search import SemanticProductSearch
 
 
 def hybrid_rank_products(
