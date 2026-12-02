@@ -99,6 +99,26 @@ The routing threshold and fusion weights are implementation choices, not proven 
 | AI Shopping Agent | Requirements parsing, evidence-based ranking, optional Inkling and local fallback | Integrated |
 | Regression Validation | Pytest, PostgreSQL integration, Ruff and Airflow smoke checks | [CI status](https://github.com/ZhihaoZhou0/ReviewTrust-AI/actions/workflows/ci.yml?query=branch%3Amain) |
 
+## Team Contributions & Acknowledgments
+
+### IDS 706 Data Engineering Team
+
+This project was developed by three team members, extending the original ReviewTrust-AI application into a comprehensive data engineering system.
+
+| Team Member | Primary Contributions |
+|---|---|
+| **Andy Zhou** | Identified both Amazon review datasets; developed the multi-source ETL pipeline using Polars, including data cleaning, schema normalization, PostgreSQL integration, and data integrity validation; integrated downstream analytics and optimized dashboard performance. Led backend integration and most NLP development in the original project. |
+| **Haoye Xu** | Developed Apache Airflow orchestration, Docker configuration, incremental ETL, checkpoint management, retry and failure recovery, database ERD documentation, and the AI Shopping Agent (AI Advisor). |
+| **Yihan Chen** | Developed SQL analytics, data quality validation, GitHub Actions CI, automated tests, and system architecture documentation. Led frontend development and UI design in the original project. |
+
+All three members contributed to the integration, testing, and documentation of the final data engineering system.
+
+### Special Acknowledgment
+
+We would like to thank **Chen Liu** for her contributions to the original ReviewTrust-AI project during the Triangle AI Hackathon.
+
+Although she is not a member of the IDS 706 Data Engineering team, her work helped establish the foundation for the system developed in this course.
+
 ## Data Foundation and Pipeline
 
 The project uses the pinned [DataHive Amazon Reviews Dataset](https://huggingface.co/datasets/datahiveai/Amazon-Reviews-Dataset), revision `2531d9083bd3aab11261eab7e69d0d0f358a6d6f`.
@@ -121,6 +141,26 @@ reviews at each star rating for each source. The [SQL analysis](docs/sql-data-qu
 explains how coverage and sampling affect the comparison.
 
 [![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/evidence/data-quality/rating-distribution-by-source.png)](docs/sql-data-quality.md#rating-distribution)
+
+### Multi-Source ETL: McAuley All_Beauty
+
+The pipeline integrates the McAuley Lab Amazon Reviews 2023 All_Beauty dataset alongside the existing DataHive snapshot.
+
+Using Python and Polars, it validates review records, joins reviews with product metadata, normalizes source-specific fields into a shared schema, and prepares a deterministic sample of **20,000 reviews** using seed 706.
+
+The processed data is loaded into PostgreSQL using idempotent database operations, with source identifiers preserved for traceability. Validation checks confirm record counts and referential integrity between products and reviews.
+
+The resulting database contains **275,966 reviews and 15,608 products** across the two sources. The existing downstream analytics and dashboard can consume the integrated data without a separate application implementation.
+
+The ETL can also run independently of Airflow:
+
+```bash
+python -m pipeline.mcauley_multisource prepare --limit 20000 --seed 706
+python -m pipeline.mcauley_multisource load
+python -m pipeline.mcauley_multisource verify
+```
+
+These commands require the source files and a configured PostgreSQL database. The Airflow DAG orchestrates the same pipeline as part of the end-to-end workflow.
 
 See the [documentation index](docs/README.md) for source audits, contracts,
 setup guides and run evidence.
