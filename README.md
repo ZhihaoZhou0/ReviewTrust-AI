@@ -10,9 +10,35 @@ ReviewTrust AI is a consumer-focused product discovery and review intelligence p
 
 The application uses a **historical review snapshot**. Its trust signals are experimental, explainable indicators—not proof that any particular review is fraudulent.
 
-[Run locally](#run-locally) · [System architecture](docs/system-architecture.md) · [SQL analysis](docs/sql-data-quality.md)
+[AI Advisor](#ai-advisor) · [NLP review analysis](#nlp-review-analysis) · [Run locally](#run-locally) · [System architecture](docs/system-architecture.md)
 
-[![ReviewTrust AI dashboard with the AI Advisor, Compare, and Explore tabs](docs/assets/readme/dashboard-overview.png)](docs/assets/readme/dashboard-overview.png)
+## See ReviewTrust AI in action
+
+### AI Advisor
+
+> I need an insulated water bottle for my commute. It must have stainless steel. Design and durability matter most.
+
+Give the Advisor a shopping request and up to five Amazon product links.
+It checks must-haves against the catalog, ranks eligible products against
+your priorities, and shows the rating, review themes, and evidence behind
+each match. This run uses the built-in local preference parser. An Inkling
+API key enables model-based preference extraction.
+
+[![AI Advisor results ranking two bottles with matched priorities, B1 ratings, review themes, and expandable evidence](docs/assets/readme/ai-advisor-shortlist.png)](docs/assets/readme/ai-advisor-shortlist.png)
+
+### NLP review analysis
+
+Open a product in **Explore** to see what drives its ratings. **B1** uses
+TF-IDF similarity and duplicate detection to adjust how much individual
+reviews contribute to the sample rating. **B2** extracts recurring product
+aspects and their sentiment. Expand a theme to see supporting excerpts.
+In this example, reviewers praise temperature retention and describe trouble
+fitting the bottle in a car cup holder.
+
+[![Explore view with trust-adjusted ratings and expanded temperature retention and cup holder fit evidence](docs/assets/readme/nlp-review-evidence.png)](docs/assets/readme/nlp-review-evidence.png)
+
+In **Compare**, put two products' ratings and review themes side by side.
+[Dashboard overview](docs/assets/readme/dashboard-overview.png) · [Comparison example](docs/assets/readme/product-comparison.png)
 
 ## Key Features
 
@@ -22,16 +48,6 @@ The application uses a **historical review snapshot**. Its trust signals are exp
 4. **Product comparison:** Compare two products by Amazon URL or product selection, with ratings, B1 indicators, B2 themes, and original review evidence side by side.
 5. **AI Shopping Agent:** Compare up to five supported Amazon products using natural-language preferences, B1/B2 evidence, and optional Thinking Machines Inkling preference extraction. When model inference is unavailable, the agent transparently falls back to local parsing.
 6. **Three-view Streamlit dashboard:** Navigate between **AI Advisor**, **Compare**, and **Explore** to discover products, inspect evidence, and make comparisons.
-
-### Example workflow
-
-1. In **Explore**, search `something to keep my drinks cold` to find related products without using their exact names.
-2. In **Compare**, inspect two products' sampled ratings, trust-adjusted ratings, and recurring pros and cons.
-3. In **AI Advisor**, enter shopping priorities and up to five supported Amazon product links to request a review-backed recommendation.
-
-[![Two products compared side by side by product-page rating, review sample mean, and trust-adjusted rating](docs/assets/readme/product-comparison.png)](docs/assets/readme/product-comparison.png)
-
-The **Compare** view brings rating differences and reliability signals into the same view.
 
 ## Architecture and Tech Stack
 
@@ -97,7 +113,7 @@ reviews across 15,608 catalog products**. The chart shows the share of stored
 reviews at each star rating for each source. The [SQL analysis](docs/sql-data-quality.md)
 explains how coverage and sampling affect the comparison.
 
-[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/evidence/data-quality/rating_distribution.png)](docs/sql-data-quality.md#rating-distribution)
+[![Horizontal bars comparing review shares at each star rating, labelled with percentages and source sample sizes](docs/evidence/data-quality/rating_distribution.png)](docs/sql-data-quality.md#rating-distribution)
 
 See the [documentation index](docs/README.md) for source audits, contracts,
 setup guides and run evidence.

@@ -31,25 +31,46 @@ def read_rows(path: Path) -> dict[str, list[dict[str, str]]]:
 
 def plot_ratings(directory: Path) -> None:
     groups = read_rows(directory / "02_rating_distribution.csv")
-    fig, ax = plt.subplots(figsize=(8.2, 4.0), layout="constrained")
-    width = 0.76 / len(groups)
+    paper = "#FCFBFE"
+    ink = "#252238"
+    muted = "#58546C"
+    rating_colors = {"datahive": "#6546C0", "mcauley_all_beauty_2023": "#147873"}
+    fig, ax = plt.subplots(figsize=(9.0, 5.25), facecolor=paper)
+    ax.set_facecolor(paper)
+    fig.subplots_adjust(left=0.13, right=0.95, top=0.69, bottom=0.16)
+
+    bar_height = 0.66 / len(groups)
     for index, (source, rows) in enumerate(groups.items()):
-        label, color = SOURCE_STYLES.get(source, (source, None))
-        offset = width * (index - (len(groups) - 1) / 2)
-        ax.bar(
-            [int(row["stars"]) + offset for row in rows],
-            [float(row["share_pct"]) for row in rows],
-            width,
-            label=f"{label} (n={int(rows[0]['source_reviews']):,})",
-            color=color,
+        label, _ = SOURCE_STYLES.get(source, (source, None))
+        offset = bar_height * (index - (len(groups) - 1) / 2)
+        shares = [float(row["share_pct"]) for row in rows]
+        bars = ax.barh(
+            [5 - int(row["stars"]) + offset for row in rows],
+            shares,
+            height=bar_height * 0.82,
+            label=f"{label}  ·  {int(rows[0]['source_reviews']):,} reviews",
+            color=rating_colors.get(source),
             zorder=3,
         )
-    ax.set(title="Review ratings by source", xlabel="Stars", ylabel="Share of source reviews", xticks=range(1, 6))
-    ax.yaxis.set_major_formatter(PercentFormatter(xmax=100))
-    ax.set_ylim(0, 100)
-    ax.legend(frameon=False, loc="upper left")
-    ax.grid(axis="y", color="#DCE2E7")
-    fig.savefig(directory / "rating_distribution.png", dpi=160)
+        ax.bar_label(bars, labels=[f"{share:.1f}%" for share in shares], padding=5, color=ink, fontsize=10)
+
+    ax.set(xlim=(0, 109), ylim=(4.5, -0.5), xticks=range(0, 101, 20))
+    ax.set_yticks(range(5), ["5 stars", "4 stars", "3 stars", "2 stars", "1 star"])
+    ax.xaxis.set_major_formatter(PercentFormatter(xmax=100))
+    ax.tick_params(axis="both", length=0, colors=muted, labelsize=10, pad=8)
+    ax.tick_params(axis="y", labelcolor=ink, labelsize=11)
+    ax.spines[:].set_visible(False)
+    ax.grid(axis="x", color="#E8E4EF", linewidth=0.8)
+    ax.set_axisbelow(True)
+
+    fig.text(0.065, 0.925, "Five-star reviews lead both datasets", fontsize=23, weight="bold", color=ink)
+    fig.text(0.065, 0.855, "Share of imported reviews at each star rating", fontsize=12, color=muted)
+    fig.legend(
+        loc="upper left", bbox_to_anchor=(0.06, 0.817), ncols=len(groups),
+        frameon=False, labelcolor=ink, fontsize=11, handlelength=1.15,
+    )
+    fig.text(0.065, 0.052, "Each percentage uses the total reviews in its source.", fontsize=9.5, color=muted)
+    fig.savefig(directory / "rating_distribution.png", dpi=180)
     plt.close(fig)
 
 
