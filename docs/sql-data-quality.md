@@ -40,7 +40,7 @@ The database contains **275,966 reviews and 15,608 products**. One ASIN has revi
 
 DataHive has 75.467% five-star reviews and 1.197% one-star reviews. McAuley has 60.085% five-star reviews and 14.785% one-star reviews. These are row-weighted shares. DataHive has substantially more reviews per ASIN and retains repeated source observations. The McAuley sample is filtered for valid review text and matching product metadata. Differences in product coverage, date bounds and selection limit population-level comparisons.
 
-![Horizontal bars comparing review shares at each star rating, labelled with percentages and source sample sizes](evidence/data-quality/rating_distribution.png)
+![Horizontal bars comparing review shares at each star rating, labelled with percentages and source sample sizes](evidence/data-quality/rating-distribution-by-source.png)
 
 ### Missingness, repeated records and integrity
 

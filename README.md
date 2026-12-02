@@ -120,7 +120,7 @@ reviews across 15,608 catalog products**. The chart shows the share of stored
 reviews at each star rating for each source. The [SQL analysis](docs/sql-data-quality.md)
 explains how coverage and sampling affect the comparison.
 
-[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/evidence/data-quality/rating_distribution.png)](docs/sql-data-quality.md#rating-distribution)
+[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/evidence/data-quality/rating-distribution-by-source.png)](docs/sql-data-quality.md#rating-distribution)
 
 See the [documentation index](docs/README.md) for source audits, contracts,
 setup guides and run evidence.
