@@ -10,11 +10,30 @@ ReviewTrust AI is a consumer-focused product discovery and review intelligence p
 
 The application uses a **historical review snapshot**. Its trust signals are experimental, explainable indicators—not proof that any particular review is fraudulent.
 
-[AI Advisor](#ai-advisor) · [NLP review analysis](#nlp-review-analysis) · [Run locally](#run-locally) · [System architecture](docs/system-architecture.md)
+[Run locally](#run-locally) · [System architecture](docs/system-architecture.md) · [SQL analysis](docs/sql-data-quality.md)
 
-## See ReviewTrust AI in action
+[![ReviewTrust AI dashboard with the AI Advisor, Compare, and Explore tabs](docs/assets/readme/dashboard-overview.png)](docs/assets/readme/dashboard-overview.png)
 
-### AI Advisor
+## Key Features
+
+1. **Hybrid product search:** Search by product name, ASIN, or natural-language description. A custom BM25 retriever is combined with pretrained Sentence-BERT (`all-MiniLM-L6-v2`) embeddings using Weighted Reciprocal Rank Fusion (RRF).
+2. **Review reliability (B1):** Compare product-page ratings, sample-average ratings, and experimental trust-adjusted ratings; see how many review weights were adjusted.
+3. **Evidence-backed pros and cons (B2):** Extract recurring positive and negative product aspects using a lexicon-based NLP pipeline with clause segmentation and negation handling, supported by original review excerpts.
+4. **Product comparison:** Compare two products by Amazon URL or product selection, with ratings, B1 indicators, B2 themes, and original review evidence side by side.
+5. **AI Shopping Agent:** Compare up to five supported Amazon products using natural-language preferences, B1/B2 evidence, and optional Thinking Machines Inkling preference extraction. When model inference is unavailable, the agent transparently falls back to local parsing.
+6. **Three-view Streamlit dashboard:** Navigate between **AI Advisor**, **Compare**, and **Explore** to discover products, inspect evidence, and make comparisons.
+
+### Example workflow
+
+1. In **Explore**, search `something to keep my drinks cold` to find related products without using their exact names.
+2. In **Compare**, inspect two products' sampled ratings, trust-adjusted ratings, and recurring pros and cons.
+3. In **AI Advisor**, enter shopping priorities and up to five supported Amazon product links to request a review-backed recommendation.
+
+[![Two products compared side by side by product-page rating, review sample mean, and trust-adjusted rating](docs/assets/readme/product-comparison.png)](docs/assets/readme/product-comparison.png)
+
+The **Compare** view brings rating differences and reliability signals into the same view.
+
+### AI Shopping Agent
 
 > I need an insulated water bottle for my commute. It must have stainless steel. Design and durability matter most.
 
@@ -36,18 +55,6 @@ In this example, reviewers praise temperature retention and describe trouble
 fitting the bottle in a car cup holder.
 
 [![Explore view with trust-adjusted ratings and expanded temperature retention and cup holder fit evidence](docs/assets/readme/nlp-review-evidence.png)](docs/assets/readme/nlp-review-evidence.png)
-
-In **Compare**, put two products' ratings and review themes side by side.
-[Dashboard overview](docs/assets/readme/dashboard-overview.png) · [Comparison example](docs/assets/readme/product-comparison.png)
-
-## Key Features
-
-1. **Hybrid product search:** Search by product name, ASIN, or natural-language description. A custom BM25 retriever is combined with pretrained Sentence-BERT (`all-MiniLM-L6-v2`) embeddings using Weighted Reciprocal Rank Fusion (RRF).
-2. **Review reliability (B1):** Compare product-page ratings, sample-average ratings, and experimental trust-adjusted ratings; see how many review weights were adjusted.
-3. **Evidence-backed pros and cons (B2):** Extract recurring positive and negative product aspects using a lexicon-based NLP pipeline with clause segmentation and negation handling, supported by original review excerpts.
-4. **Product comparison:** Compare two products by Amazon URL or product selection, with ratings, B1 indicators, B2 themes, and original review evidence side by side.
-5. **AI Shopping Agent:** Compare up to five supported Amazon products using natural-language preferences, B1/B2 evidence, and optional Thinking Machines Inkling preference extraction. When model inference is unavailable, the agent transparently falls back to local parsing.
-6. **Three-view Streamlit dashboard:** Navigate between **AI Advisor**, **Compare**, and **Explore** to discover products, inspect evidence, and make comparisons.
 
 ## Architecture and Tech Stack
 
@@ -113,7 +120,7 @@ reviews across 15,608 catalog products**. The chart shows the share of stored
 reviews at each star rating for each source. The [SQL analysis](docs/sql-data-quality.md)
 explains how coverage and sampling affect the comparison.
 
-[![Horizontal bars comparing review shares at each star rating, labelled with percentages and source sample sizes](docs/evidence/data-quality/rating_distribution.png)](docs/sql-data-quality.md#rating-distribution)
+[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/evidence/data-quality/rating-distribution-by-source.png)](docs/sql-data-quality.md#rating-distribution)
 
 See the [documentation index](docs/README.md) for source audits, contracts,
 setup guides and run evidence.

@@ -70,7 +70,7 @@ def plot_ratings(directory: Path) -> None:
         frameon=False, labelcolor=ink, fontsize=11, handlelength=1.15,
     )
     fig.text(0.065, 0.052, "Each percentage uses the total reviews in its source.", fontsize=9.5, color=muted)
-    fig.savefig(directory / "rating_distribution.png", dpi=180)
+    fig.savefig(directory / "rating-distribution-by-source.png", dpi=180)
     plt.close(fig)
 
 
