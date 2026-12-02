@@ -10,7 +10,7 @@ Docker mounts the pipeline, schema and analysis code read-only and shares `data/
 
 ```mermaid
 erDiagram
-    PRODUCTS ||--o{ REVIEWS : "asin"
+    PRODUCTS ||..o{ REVIEWS : "asin"
     PRODUCTS {
         text asin PK
         text title
@@ -42,7 +42,13 @@ erDiagram
     }
 ```
 
-The tables live in the `reviewtrust` schema. One ASIN can have reviews from both datasets, while the product's source label records where its stored metadata came from. The DataHive checkpoint table tracks batches by hash and has no foreign key to the individual reviews.
+The tables live in the `reviewtrust` schema. Each review references one product
+through `reviews.asin`, and a product can have zero or more reviews. The dashed
+relationship reflects that `reviews.review_pk` identifies a review independently
+of its product key. One ASIN can have reviews from both datasets, while the
+product's source label records where its stored metadata came from. The DataHive
+checkpoint table tracks batches by hash and stands independently of the reviews.
+See the [system architecture diagram](system-architecture.md) for the full data flow.
 
 ## Incremental behavior
 
