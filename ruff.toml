@@ -1,0 +1,6 @@
+target-version = "py312"
+extend-exclude = ["*.ipynb"]
+
+[lint]
+# Guard against syntax errors, invalid control flow and undefined names.
+select = ["E9", "F63", "F7", "F82"]

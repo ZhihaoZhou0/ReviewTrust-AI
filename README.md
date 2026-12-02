@@ -240,6 +240,27 @@ for the DAG dependencies, source files and verification steps.
 See [SQL Analytics and Data Quality](docs/sql-data-quality.md) for the six
 PostgreSQL queries, exported results, charts, and interpretation.
 
+## Automated Testing
+
+The [CI workflow](.github/workflows/ci.yml) runs on every push and pull request.
+It runs pytest and Ruff on Python 3.12 with a disposable PostgreSQL 16 service.
+A separate job validates Docker Compose, builds the Airflow image and checks
+both DAGs for import errors, dependency changes and retry settings.
+
+To run the Python checks locally with Python 3.12:
+
+```bash
+python -m pip install -r requirements-ci.txt
+python -m ruff check .
+python -m pytest -ra --strict-markers
+```
+
+To include the PostgreSQL integration tests, put `psql` on your PATH and set
+`REVIEWTRUST_TEST_DB_DSN` to a disposable PostgreSQL server with credentials
+that can create databases. The tests create and remove an isolated database
+for each test. With the variable unset, pytest reports those tests as skipped.
+The tests use fixture data and require no dataset downloads or model credentials.
+
 ## Data Engineering Principles
 
 | Principle | Airflow and PostgreSQL implementation |
