@@ -114,7 +114,7 @@ services:
       - ./data:/opt/reviewtrust/data
 
       # Mount the committed A1 source manifest for checksum verification.
-      - ./docs/data-audit.json:/opt/reviewtrust/docs/data-audit.json:ro
+      - ./docs/data/data-audit.json:/opt/reviewtrust/docs/data/data-audit.json:ro
 
     healthcheck:
       test:

@@ -12,7 +12,7 @@ The application uses a **historical review snapshot**. Its trust signals are exp
 
 [Run locally](#run-locally) · [System architecture](docs/system-architecture.md) · [SQL analysis](docs/sql-data-quality.md)
 
-[![ReviewTrust AI dashboard with the AI Advisor, Compare, and Explore tabs](docs/readme/dashboard-overview.png)](docs/readme/dashboard-overview.png)
+[![ReviewTrust AI dashboard with the AI Advisor, Compare, and Explore tabs](docs/assets/readme/dashboard-overview.png)](docs/assets/readme/dashboard-overview.png)
 
 ## Key Features
 
@@ -29,7 +29,7 @@ The application uses a **historical review snapshot**. Its trust signals are exp
 2. In **Compare**, inspect two products' sampled ratings, trust-adjusted ratings, and recurring pros and cons.
 3. In **AI Advisor**, enter shopping priorities and up to five supported Amazon product links to request a review-backed recommendation.
 
-[![Two products compared side by side by product-page rating, review sample mean, and trust-adjusted rating](docs/readme/product-comparison.png)](docs/readme/product-comparison.png)
+[![Two products compared side by side by product-page rating, review sample mean, and trust-adjusted rating](docs/assets/readme/product-comparison.png)](docs/assets/readme/product-comparison.png)
 
 The **Compare** view brings rating differences and reliability signals into the same view.
 
@@ -97,16 +97,10 @@ reviews across 15,608 catalog products**. The chart shows the share of stored
 reviews at each star rating for each source. The [SQL analysis](docs/sql-data-quality.md)
 explains how coverage and sampling affect the comparison.
 
-[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/data-quality-results/rating_distribution.png)](docs/sql-data-quality.md#rating-distribution)
+[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/evidence/data-quality/rating_distribution.png)](docs/sql-data-quality.md#rating-distribution)
 
-Detailed documentation:
-
-- [Source Audit](docs/data-audit.md)
-- [Data Contract](docs/data-contract.md)
-- [Database Setup](docs/database-setup.md)
-- [A2 Pipeline Guide](docs/etl-pipeline.md)
-- [McAuley Ingestion and Analytics](docs/mcauley-workflow.md)
-- [Dashboard Guide](docs/dashboard-handoff.md)
+See the [documentation index](docs/README.md) for source audits, contracts,
+setup guides and run evidence.
 
 ## Run Locally
 
@@ -145,7 +139,7 @@ python -m pip install -r requirements/dashboard.txt
 
 Download `products.csv` and `reviews.csv` from the **pinned DataHive dataset revision** into `data/raw/`. Raw data files are intentionally excluded from Git.
 
-Follow the [Database Setup guide](docs/database-setup.md) for source verification and initial database setup.
+Follow the [Database Setup guide](docs/operations/database-setup.md) for source verification and initial database setup.
 
 ### 3. Start PostgreSQL
 
@@ -159,7 +153,7 @@ For a first-time database initialization, follow the A1 snapshot import procedur
 python pipeline/load_snapshot.py
 ```
 
-The snapshot importer uses PostgreSQL client tools. On Windows, if `psql` is not installed, use the Docker-based alternative in [Database Setup](docs/database-setup.md). **If the local database is already populated, do not reimport the snapshot just to launch the dashboard.**
+The snapshot importer uses PostgreSQL client tools. On Windows, if `psql` is not installed, use the Docker-based alternative in [Database Setup](docs/operations/database-setup.md). **If the local database is already populated, do not reimport the snapshot just to launch the dashboard.**
 
 ### 4. Optional: configure the AI Shopping Agent API key
 
@@ -336,10 +330,12 @@ The B2 pipeline also has labeled evaluation and human-review tooling; see the so
 | [`database/`](database/) | PostgreSQL schema, migrations, load SQL and quality queries |
 | [`nlp/`](nlp/) and [`analytics/`](analytics/) | Review reliability, pros and cons extraction and evaluation logic |
 | [`dashboard/`](dashboard/) and [`shopping_agent/`](shopping_agent/) | Streamlit views, product search, data access and AI Advisor |
-| [`scripts/`](scripts/) and [`tests/`](tests/) | Verification, reporting utilities, test fixtures and automated tests |
+| [`scripts/analysis/`](scripts/analysis/) and [`scripts/ci/`](scripts/ci/) | Standalone analysis commands, reporting and CI checks |
+| [`tests/`](tests/) | Automated tests and fixtures |
+| [`requirements/`](requirements/) and [`docker/`](docker/) | Python dependency manifests and Airflow image definition |
 | [`experiments/`](experiments/) | Exploratory notebooks, benchmarks and diagnostics |
-| [`docs/`](docs/) | Architecture, setup, data quality, run evidence and dashboard guides |
+| [`docs/`](docs/README.md) | Architecture, focused guides, verification artifacts and README assets |
 | [`data/processed/`](data/processed/) | Checked-in DataHive demo outputs used by the dashboard. Raw inputs and other generated data stay local. |
 
 Run the standalone analysis tools with `python -m scripts.analysis.<module>` from the repository root. See
-the [B1 guide](docs/B1_REVIEW_RELIABILITY.md) and [B2 guide](docs/b2-pros-cons.md).
+the [B1 guide](docs/analysis/b1-review-reliability.md) and [B2 guide](docs/analysis/b2-pros-cons.md).

@@ -45,8 +45,8 @@ For each product:
 
 From the repository root, after A1's cleaner and B1's `scripts/analysis/prepare_nlp_data.py` have produced `data/processed/reviews_b1_nlp.csv`:
 
-    python -m scripts.analysis.run_pros_cons --top-products 50     # quick run, same product selection as run_similarity.py
-    python -m scripts.analysis.run_pros_cons                       # all products
+    python -m scripts.analysis.run_pros_cons --top-products 50
+    python -m scripts.analysis.run_pros_cons
 
     python -m pytest tests/test_pros_cons.py tests/test_pros_cons_evaluation.py
 
@@ -116,7 +116,7 @@ Status after PR #3 (A1 + A2 merged into the B1 branch).
 
 B1's `review_weight` is `text_weight x source_duplicate_weight`, where the second factor is 1 / number of exact source repeats. B2 already collapses those repeats through `record_key`, so it uses **`text_weight`** when present; using `review_weight` would discount repeats twice. If only `review_weight` exists, B2 falls back to it.
 
-Counts stay raw; only the ranking uses the weighted count. B1's anomaly scores are not used, matching B1's position that they are not evidence of fake reviews. Verified end to end: A1-format input, then `scripts/analysis/prepare_nlp_data.py`, `python -m scripts.analysis.run_similarity --all-products`, `scripts/analysis/run_weighted_rating.py`, then `python -m scripts.analysis.run_pros_cons --weights ...`.
+Counts stay raw; only the ranking uses the weighted count. B1's anomaly scores are not used, matching B1's position that they are not evidence of fake reviews. With A1-format input, run the [B1 commands](b1-review-reliability.md#4-how-to-run), then pass their review weights to `python -m scripts.analysis.run_pros_cons --weights data/processed/weighted_review_results.csv`.
 
 ### With Team A (still open)
 

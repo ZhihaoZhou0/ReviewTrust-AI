@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "docs/data-audit.json"
+MANIFEST = ROOT / "docs/data/data-audit.json"
 RAW = ROOT / "data/raw"
 
 
@@ -41,7 +41,7 @@ def verify_file(path: Path, expected_size: int, expected_sha256: str) -> None:
             digest.update(chunk)
     if digest.hexdigest() != expected_sha256:
         raise ValueError(
-            f"SHA-256 mismatch for {path.name}; use the pinned revision in docs/data-audit.md"
+            f"SHA-256 mismatch for {path.name}; use the pinned revision in docs/data/data-audit.md"
         )
 
 

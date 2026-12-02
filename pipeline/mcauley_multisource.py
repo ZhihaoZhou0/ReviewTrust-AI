@@ -36,7 +36,7 @@ from pipeline.clean_dataset import PRODUCT_OUTPUT, REVIEW_OUTPUT
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "mcauley"
 PROCESSED = ROOT / "data" / "processed"
-REPORT = ROOT / "docs" / "mcauley-ingestion-report.json"
+REPORT = PROCESSED / "mcauley-ingestion-report.json"
 PRODUCT_CSV = PROCESSED / "mcauley_products_clean.csv"
 REVIEW_CSV = PROCESSED / "mcauley_reviews_clean.csv"
 DATASET = "mcauley_all_beauty_2023"

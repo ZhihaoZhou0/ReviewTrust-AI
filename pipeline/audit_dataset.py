@@ -2,7 +2,7 @@
 
 Run from the repository root:
     python3 pipeline/audit_dataset.py --products data/raw/products.csv \
-        --reviews data/raw/reviews.csv --output docs/data-audit.json
+        --reviews data/raw/reviews.csv --output docs/data/data-audit.json
 
 Uses only the Python standard library and does not modify source CSV files.
 """
