@@ -16,12 +16,12 @@ services:
 
   airflow:
 
-    # Build the custom Airflow image using Dockerfile.airflow.
+    # Build the custom Airflow image using docker/airflow/Dockerfile.
     # This image includes the dependencies used by our
     # existing Python ETL modules.
     build:
       context: .
-      dockerfile: Dockerfile.airflow
+      dockerfile: docker/airflow/Dockerfile
 
 
     # Run Airflow in standalone mode.

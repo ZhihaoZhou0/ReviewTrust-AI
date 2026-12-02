@@ -126,9 +126,9 @@ Clone the repository and run the commands from its root directory.
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-pipeline.txt
-python -m pip install -r requirements-analytics.txt
-python -m pip install -r requirements-dashboard.txt
+python -m pip install -r requirements/pipeline.txt
+python -m pip install -r requirements/analytics.txt
+python -m pip install -r requirements/dashboard.txt
 ```
 
 **Linux / macOS**
@@ -136,9 +136,9 @@ python -m pip install -r requirements-dashboard.txt
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-pipeline.txt
-python -m pip install -r requirements-analytics.txt
-python -m pip install -r requirements-dashboard.txt
+python -m pip install -r requirements/pipeline.txt
+python -m pip install -r requirements/analytics.txt
+python -m pip install -r requirements/dashboard.txt
 ```
 
 ### 2. Prepare the historical dataset (first-time setup)
@@ -272,7 +272,7 @@ both DAGs for import errors, dependency changes and retry settings.
 To run the Python checks locally with Python 3.12:
 
 ```bash
-python -m pip install -r requirements-ci.txt
+python -m pip install -r requirements/ci.txt
 python -m ruff check .
 python -m pytest -ra --strict-markers
 ```

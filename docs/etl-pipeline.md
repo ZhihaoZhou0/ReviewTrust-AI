@@ -76,7 +76,7 @@ Every valid review row is retained during cleaning, including identical rows and
 | database/etl_batches.sql | Batch tracking schema |
 | dags/reviewtrust_etl.py | Main Airflow DAG |
 | dags/test_airflow_retry.py | Automatic retry verification |
-| Dockerfile.airflow | Custom Airflow environment |
+| docker/airflow/Dockerfile | Custom Airflow environment |
 | compose.airflow.yaml | Airflow Docker Compose configuration |
 
 ## 5. Data Quality Validation
@@ -206,7 +206,7 @@ Airflow UI:
 
 `http://localhost:8080`
 
-The A1 snapshot importer verifies source checksums and initializes the application schema and batch tracking table in one PostgreSQL transaction. Airflow verifies the raw files again before cleaning. For local Python commands, create a Python 3.12 virtual environment and install `requirements-pipeline.txt` as shown in the README. The DAG writes its runtime cleaning and validation reports to `data/processed/`; it does not overwrite tracked audit files in `docs/`.
+The A1 snapshot importer verifies source checksums and initializes the application schema and batch tracking table in one PostgreSQL transaction. Airflow verifies the raw files again before cleaning. For local Python commands, create a Python 3.12 virtual environment and install `requirements/pipeline.txt` as shown in the README. The DAG writes its runtime cleaning and validation reports to `data/processed/`; it does not overwrite tracked audit files in `docs/`.
 
 ## 10. Testing and Verification
 

@@ -13,7 +13,7 @@ The interface supports a consumer-facing workflow for discovering products, insp
 From the repository root, after initializing PostgreSQL as described in [Database Setup](database-setup.md):
 
 ```bash
-python -m pip install -r requirements-dashboard.txt
+python -m pip install -r requirements/dashboard.txt
 docker compose up -d --wait db
 python -m streamlit run dashboard/app.py
 ```

@@ -1,5 +1,7 @@
 **
-!Dockerfile.airflow
-!requirements-pipeline.txt
-
-!requirements-analytics.txt
+!docker/
+!docker/airflow/
+!docker/airflow/Dockerfile
+!requirements/
+!requirements/pipeline.txt
+!requirements/analytics.txt
