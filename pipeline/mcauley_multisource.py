@@ -36,7 +36,7 @@ from pipeline.clean_dataset import PRODUCT_OUTPUT, REVIEW_OUTPUT
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "mcauley"
 PROCESSED = ROOT / "data" / "processed"
-REPORT = ROOT / "docs" / "mcauley-ingestion-report.json"
+REPORT = PROCESSED / "mcauley-ingestion-report.json"
 PRODUCT_CSV = PROCESSED / "mcauley_products_clean.csv"
 REVIEW_CSV = PROCESSED / "mcauley_reviews_clean.csv"
 DATASET = "mcauley_all_beauty_2023"
@@ -310,13 +310,13 @@ def prepare(
         raise RuntimeError(f"Only {len(selected)} matched and valid reviews; requested {limit}. Try a larger --candidate-limit or inspect quality exclusions.")
     selected_products = [products[asin] for asin in sorted({r["asin"] for r in selected})]
     # Final type normalization and dataframe-level data-quality validation.
-    # Polars is required for the actual IDS 706 ETL run (requirements-pipeline.txt).
+    # Polars is required for the actual IDS 706 ETL run (requirements/pipeline.txt).
     try:
         import polars as pl
     except ImportError:
         # Offline fixture tests can still exercise parsing without installing
         # the full project's heavy stack. The real ETL should use Polars.
-        print("WARNING: Polars not installed; falling back to validated Python records. Install requirements-pipeline.txt for production.")
+        print("WARNING: Polars not installed; falling back to validated Python records. Install requirements/pipeline.txt for production.")
         used_polars = False
     else:
         frame = pl.DataFrame(selected).with_columns(

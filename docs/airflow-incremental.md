@@ -66,7 +66,7 @@ The analytics task checkpoints the eligible review rows, including their load or
 
 ## Verification
 
-From the project root, place the audited DataHive CSVs listed in [the source manifest](data-audit.md) in `data/raw/`, start the services, then trigger the DAG. The Compose health check inspects the Airflow metadata database, scheduler and DAG processor. The Airflow UI is published on localhost, and `AIRFLOW_PORT` and `POSTGRES_PORT` can select alternative host ports. Standalone mode is intended for local development and uses its own persisted metadata volume.
+From the project root, place the audited DataHive CSVs listed in [the source manifest](data/data-audit.md) in `data/raw/`, start the services, then trigger the DAG. The Compose health check inspects the Airflow metadata database, scheduler and DAG processor. The Airflow UI is published on localhost, and `AIRFLOW_PORT` and `POSTGRES_PORT` can select alternative host ports. Standalone mode is intended for local development and uses its own persisted metadata volume.
 
 ```bash
 docker compose -f compose.yaml -f compose.airflow.yaml up -d --build --wait
@@ -110,12 +110,12 @@ original local PostgreSQL instance was left in place.
 
 | Run | Result | Evidence |
 | --- | --- | --- |
-| `sql_quality_cold_start` | 9 of 9 tasks succeeded. DataHive loaded 26 batches and McAuley matched all 20,000 prepared rows. | [Airflow run](airflow-validation/cold_start.png) |
-| `sql_quality_replay` | 9 of 9 tasks succeeded. DataHive skipped 26 batches. McAuley reused the prepared sample and B1/B2 outputs, with zero product inserts and zero review writes. | [Airflow run](airflow-validation/replay.png), [PostgreSQL comparison](airflow-validation/postgresql_replay_check.txt) |
-| `sql_quality_retry_verified` | The planned first attempt failed. The second attempt and its downstream task succeeded. | [Airflow run](airflow-validation/retry.png) |
+| `sql_quality_cold_start` | 9 of 9 tasks succeeded. DataHive loaded 26 batches and McAuley matched all 20,000 prepared rows. | [Airflow run](evidence/airflow/cold_start.png) |
+| `sql_quality_replay` | 9 of 9 tasks succeeded. DataHive skipped 26 batches. McAuley reused the prepared sample and B1/B2 outputs, with zero product inserts and zero review writes. | [Airflow run](evidence/airflow/replay.png), [PostgreSQL comparison](evidence/airflow/postgresql_replay_check.txt) |
+| `sql_quality_retry_verified` | The planned first attempt failed. The second attempt and its downstream task succeeded. | [Airflow run](evidence/airflow/retry.png) |
 
-The [task states](airflow-validation/task_states.csv) and [log excerpts](airflow-validation/task_log_excerpt.txt)
-record both sources' counts and the retry behavior. A [negative verification check](airflow-validation/sample_integrity_negative_check.txt)
+The [task states](evidence/airflow/task_states.csv) and [log excerpts](evidence/airflow/task_log_excerpt.txt)
+record both sources' counts and the retry behavior. A [negative verification check](evidence/airflow/sample_integrity_negative_check.txt)
 altered one hash in a temporary copy of the prepared reviews and confirmed
 that the verifier rejects a 19,999-of-20,000 match. The local test suite
 passed 98 tests and 10 subtests.

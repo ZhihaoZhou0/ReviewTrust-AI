@@ -1,12 +1,12 @@
 # A1 Cleaning Rules and PostgreSQL Data Contract
 
-This contract uses pinned DataHive revision 2531d9083bd3aab11261eab7e69d0d0f358a6d6f. See [data-audit.md](data-audit.md) for source profiling and [cleaning-report.json](cleaning-report.json) for cleaning counts.
+This contract uses pinned DataHive revision 2531d9083bd3aab11261eab7e69d0d0f358a6d6f. See [data-audit.md](data-audit.md) for source profiling and [cleaning-report.json](../evidence/etl/cleaning-report.json) for cleaning counts.
 
 ## Run the cleaner
 
 Run from the repository root:
 
-    python3 pipeline/clean_dataset.py --products data/raw/products.csv --reviews data/raw/reviews.csv --output-dir data/processed --report docs/cleaning-report.json
+    python3 pipeline/clean_dataset.py --products data/raw/products.csv --reviews data/raw/reviews.csv --output-dir data/processed --report data/processed/cleaning-report.json
 
 The outputs are data/processed/products_clean.csv and data/processed/reviews_clean.csv. The source files are unchanged, and Git ignores data/processed/. source_row_number is the one-based CSV record number, not the physical line number, because review text may contain line breaks. It is an ingestion key within this pinned source revision. source_row_hash is a SHA-256 digest of the source CSV field values in source-column order. Equal hashes are retained as repeated observations; they are not fraud labels.
 
@@ -32,7 +32,7 @@ This snapshot retains all 2,727 products and all 255,966 source reviews. It incl
 | reviews.images, videos | Same names, jsonb | Require JSON arrays |
 | reviews.variation | variation | Plain text; source values are not JSON |
 
-Other URLs, titles, descriptions, and user IDs remain nullable text. The reviews table uses an internal review_pk primary key. Neither source_row_hash nor (asin, source_review_id) is unique. source_row_number is unique only to prevent re-importing the same CSV position; 10 rows have differing content despite sharing an (asin, source_review_id) pair. loaded_at records database load time, not review publication time. See [schema.sql](../database/schema.sql) for the table definitions.
+Other URLs, titles, descriptions, and user IDs remain nullable text. The reviews table uses an internal review_pk primary key. Neither source_row_hash nor (asin, source_review_id) is unique. source_row_number is unique only to prevent re-importing the same CSV position; 10 rows have differing content despite sharing an (asin, source_review_id) pair. loaded_at records database load time, not review publication time. See [schema.sql](../../database/schema.sql) for the table definitions.
 
 ## Query definitions for downstream teams
 
@@ -51,4 +51,4 @@ The following query computes the mean from every sampled source review row, incl
 
 ## Validation completed
 
-The original A1 schema validation used a deduplicated subset. The revised schema and loader retain all 255,966 source review rows while preserving foreign key, jsonb, date, boolean, and check constraints. The 3,832 additional exact repeats and all 10 differing rows that share an (asin, source_review_id) pair remain. A persistent local database and repeatable import are documented in [database-setup.md](database-setup.md).
+The original A1 schema validation used a deduplicated subset. The revised schema and loader retain all 255,966 source review rows while preserving foreign key, jsonb, date, boolean, and check constraints. The 3,832 additional exact repeats and all 10 differing rows that share an (asin, source_review_id) pair remain. A persistent local database and repeatable import are documented in [database-setup.md](../operations/database-setup.md).

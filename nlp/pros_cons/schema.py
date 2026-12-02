@@ -2,7 +2,7 @@
 
 B2 accepts review tables from either source used in the project:
 
-* B1 NLP view (prepare_nlp_data.py -> reviews_b1_nlp.csv) and
+* B1 NLP view (scripts/analysis/prepare_nlp_data.py -> reviews_b1_nlp.csv) and
   A1 cleaned table / PostgreSQL: source_row_number, source_row_hash,
   source_review_id, asin, body, stars, ...
 * Legacy B1 view (before PR #3): id, asin, body, stars, ...

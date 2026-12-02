@@ -9,7 +9,7 @@ B2 analysis files. The commands below run the same steps independently.
 
 Run from the repository root in the Python environment described in the
 [setup guide](../README.md#run-locally). Start PostgreSQL and initialize the
-[DataHive snapshot](database-setup.md) before running the standalone loader.
+[DataHive snapshot](operations/database-setup.md) before running the standalone loader.
 Set `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` if your
 connection settings differ from the local defaults.
 

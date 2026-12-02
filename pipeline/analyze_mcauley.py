@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "processed"
 B1_OUTPUT = OUTPUT / "mcauley_product_rating_comparison.csv"
 B2_OUTPUT = OUTPUT / "mcauley_product_pros_cons_cards.csv"
-REPORT = ROOT / "docs" / "mcauley-analysis-report.json"
+REPORT = OUTPUT / "mcauley-analysis-report.json"
 SOURCE = "mcauley_all_beauty_2023"
 
 

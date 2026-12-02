@@ -5,7 +5,7 @@ Run Python modules from the repository root so their relative data paths resolve
 
 | Location | Contents and inputs |
 | --- | --- |
-| [`datahive_2025/`](datahive_2025/) | Initial DataHive exploration notebook, 2025 download script and review ID diagnostics. The scripts use the upstream dataset's moving revision for historical exploration. Use the [pinned DataHive workflow](../docs/data-audit.md) for the application. |
+| [`datahive_2025/`](datahive_2025/) | Initial DataHive exploration notebook, 2025 download script and review ID diagnostics. The scripts use the upstream dataset's moving revision for historical exploration. Use the [pinned DataHive workflow](../docs/data/data-audit.md) for the application. |
 | [`review_similarity/`](review_similarity/) | TF-IDF and LSA comparisons, hard paraphrase benchmarks, ablation and review diagnostics. The older comparisons use `data/processed/reviews_2025_nlp.csv`. Diagnostics and ablation use `data/processed/similarity_results.csv`. Some diagnostics expect the original CSV column names. |
 | [SBERT experiments](#sbert-semantic-similarity) | Sample-based review similarity and text cleaning ablation using `data/processed/reviews_b1_nlp.csv`. |
 

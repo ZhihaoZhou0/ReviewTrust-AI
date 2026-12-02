@@ -14,8 +14,8 @@ B2 runs on its own. It does not need B1's anomaly models or Team A's database, a
 | `nlp/pros_cons/sentiment.py` | Clause sentiment: built-in lexicon with negation (default) or VADER (optional) |
 | `nlp/pros_cons/extract.py` | Mention extraction, per-product ranking, dashboard cards |
 | `analytics/pros_cons_evaluation.py` | Gold-label metrics, automatic checks, annotation templates |
-| `run_pros_cons.py` | Command-line extraction |
-| `evaluate_pros_cons.py` | Command-line evaluation (`gold`, `auto`, `sample`, `sheet`, `score-sheet`) |
+| `scripts/analysis/run_pros_cons.py` | Command-line extraction |
+| `scripts/analysis/evaluate_pros_cons.py` | Command-line evaluation (`gold`, `auto`, `sample`, `sheet`, `score-sheet`) |
 | `tests/test_pros_cons.py`, `tests/test_pros_cons_evaluation.py` | Unit tests |
 | `tests/fixtures/pros_cons_seed_gold.csv` | 50 hand-written labeled sentences for regression testing |
 
@@ -43,10 +43,10 @@ For each product:
 
 ## Running it
 
-From the repository root, after A1's cleaner and B1's `prepare_nlp_data.py` have produced `data/processed/reviews_b1_nlp.csv`:
+From the repository root, after A1's cleaner and B1's `scripts/analysis/prepare_nlp_data.py` have produced `data/processed/reviews_b1_nlp.csv`:
 
-    python run_pros_cons.py --top-products 50     # quick run, same product selection as run_similarity.py
-    python run_pros_cons.py                       # all products
+    python -m scripts.analysis.run_pros_cons --top-products 50
+    python -m scripts.analysis.run_pros_cons
 
     python -m pytest tests/test_pros_cons.py tests/test_pros_cons_evaluation.py
 
@@ -63,13 +63,13 @@ Outputs in `data/processed/` (git-ignored):
 
 | Layer | Command | Metrics | Needs labels? |
 | --- | --- | --- | --- |
-| 1. Sentence gold set | `evaluate_pros_cons.py gold --gold <file>` | Micro P / R / F1 for aspect detection and for aspect + polarity; polarity accuracy; per-aspect table; error list | Yes |
-| 2. Automatic checks | `evaluate_pros_cons.py auto` | Con share by star level; Spearman correlation between review net opinion and stars; share of cons from 4 to 5 star reviews; coverage; evidence faithfulness; top-3 stability (Jaccard) under 80% subsampling | No |
-| 3. Product-level review | `evaluate_pros_cons.py sheet`, then `score-sheet` | Precision of displayed pros / cons (yes = 1, partial = 0.5, no = 0), by polarity | Yes (quick judgements) |
+| 1. Sentence gold set | `python -m scripts.analysis.evaluate_pros_cons gold --gold <file>` | Micro P / R / F1 for aspect detection and for aspect + polarity; polarity accuracy; per-aspect table; error list | Yes |
+| 2. Automatic checks | `python -m scripts.analysis.evaluate_pros_cons auto` | Con share by star level; Spearman correlation between review net opinion and stars; share of cons from 4 to 5 star reviews; coverage; evidence faithfulness; top-3 stability (Jaccard) under 80% subsampling | No |
+| 3. Product-level review | `python -m scripts.analysis.evaluate_pros_cons sheet`, then `score-sheet` | Precision of displayed pros / cons (yes = 1, partial = 0.5, no = 0), by polarity | Yes (quick judgements) |
 
 How to build the real gold set:
 
-1. `python evaluate_pros_cons.py sample --n-per-star 40` exports 200 sentences, stratified by star level so cons are represented. Predictions are hidden from annotators to avoid anchoring.
+1. `python -m scripts.analysis.evaluate_pros_cons sample --n-per-star 40` exports 200 sentences, stratified by star level so cons are represented. Predictions are hidden from annotators to avoid anchoring.
 2. Fill `gold_labels` as `aspect:pro;aspect:con` using the aspect keys in `aspects.py` (empty = no aspect opinion). Two annotators on an overlapping subset lets us report agreement.
 3. Save as `data/processed/evaluation/gold_sentences.csv` and run the `gold` command. Compare backends with `--sentiment lexicon vader`.
 
@@ -91,7 +91,7 @@ Annotation files contain review text, so they stay under the git-ignored `data/`
 | Precision for cons / pros | 0.957 / 0.930 |
 | Items judged "no" | 0 |
 
-All nine "partial" items traced to four causes, fixed in the next version: "pretty" used as an intensifier ("pretty fast") or "solid" as a modifier ("solid color") matched as aspects; "cost effective" and "package" (meaning a bundle) assigned to the wrong aspect; a negated context cue ("doesn't keep food cold") not flipping polarity; and sentence-initial "While ..., ..." / "However, ..." not split. Re-review with `evaluate_pros_cons.py sheet --previous <old sheet>`, which keeps judgements for unchanged items so only new or changed items need judging.
+All nine "partial" items traced to four causes, fixed in the next version: "pretty" used as an intensifier ("pretty fast") or "solid" as a modifier ("solid color") matched as aspects; "cost effective" and "package" (meaning a bundle) assigned to the wrong aspect; a negated context cue ("doesn't keep food cold") not flipping polarity; and sentence-initial "While ..., ..." / "However, ..." not split. Re-review with `python -m scripts.analysis.evaluate_pros_cons sheet --previous <old sheet>`, which keeps judgements for unchanged items so only new or changed items need judging.
 
 Known failure types in the seed set: implicit opinions without sentiment words (*"the battery lasts all week"*), comparative or conditional phrasing (*"not what I expected"*), and generic words matched in the wrong sense (*"fit in my bag"* read as size & fit).
 
@@ -103,7 +103,7 @@ Status after PR #3 (A1 + A2 merged into the B1 branch).
 
 | Item | Contract | B2 behavior |
 | --- | --- | --- |
-| Input file | `data/processed/reviews_b1_nlp.csv` from `prepare_nlp_data.py` (A1 `reviews_clean.csv` also works) | Default `--input` |
+| Input file | `data/processed/reviews_b1_nlp.csv` from `scripts/analysis/prepare_nlp_data.py` (A1 `reviews_clean.csv` also works) | Default `--input` |
 | Row key | `source_row_number`, unique within the pinned source revision | Used as `review_id`; non-unique keys raise an error |
 | Repeated content | All 255,966 source rows are kept; `source_row_hash` is **not** unique (3,832 exact repeats) | Used as `record_key`; each source record counts once in pros / cons |
 | Text and rating | `body`, `stars` | Rows with blank `body` are skipped, as the contract says for Team B |
@@ -116,7 +116,7 @@ Status after PR #3 (A1 + A2 merged into the B1 branch).
 
 B1's `review_weight` is `text_weight x source_duplicate_weight`, where the second factor is 1 / number of exact source repeats. B2 already collapses those repeats through `record_key`, so it uses **`text_weight`** when present; using `review_weight` would discount repeats twice. If only `review_weight` exists, B2 falls back to it.
 
-Counts stay raw; only the ranking uses the weighted count. B1's anomaly scores are not used, matching B1's position that they are not evidence of fake reviews. Verified end to end: A1-format input, then `prepare_nlp_data.py`, `run_similarity.py --all-products`, `run_weighted_rating.py`, then `run_pros_cons.py --weights ...`.
+Counts stay raw; only the ranking uses the weighted count. B1's anomaly scores are not used, matching B1's position that they are not evidence of fake reviews. With A1-format input, run the [B1 commands](b1-review-reliability.md#4-how-to-run), then pass their review weights to `python -m scripts.analysis.run_pros_cons --weights data/processed/weighted_review_results.csv`.
 
 ### With Team A (still open)
 

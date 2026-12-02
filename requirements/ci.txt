@@ -1,0 +1,5 @@
+-r pipeline.txt
+-r analytics.txt
+
+pytest==9.2.0
+ruff==0.17.6

@@ -20,13 +20,13 @@ from pipeline.source import verify_source_files
 ROOT = Path(__file__).resolve().parents[1]
 RAW_PRODUCTS = ROOT / "data/raw/products.csv"
 RAW_REVIEWS = ROOT / "data/raw/reviews.csv"
-REPORT = ROOT / "docs/cleaning-report.json"
+REPORT = ROOT / "data/processed/cleaning-report.json"
 
 
 def main() -> int:
     missing = [str(path.relative_to(ROOT)) for path in (RAW_PRODUCTS, RAW_REVIEWS) if not path.is_file()]
     if missing:
-        print(f"Missing source files: {', '.join(missing)}. See docs/data-audit.md for pinned download commands.", file=sys.stderr)
+        print(f"Missing source files: {', '.join(missing)}. See docs/data/data-audit.md for pinned download commands.", file=sys.stderr)
         return 2
     try:
         verify_source_files()
@@ -51,7 +51,7 @@ def main() -> int:
     )
     report = json.loads(REPORT.read_text(encoding="utf-8"))
     if any(key.startswith("rejected_") for name in ("products", "reviews") for key in report[name]):
-        print("Cleaning rejected source rows; inspect docs/cleaning-report.json before loading.", file=sys.stderr)
+        print("Cleaning rejected source rows; inspect data/processed/cleaning-report.json before loading.", file=sys.stderr)
         return 2
 
     env = os.environ.copy()

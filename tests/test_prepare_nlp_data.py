@@ -1,6 +1,6 @@
-﻿import pandas as pd
+import pandas as pd
 
-from prepare_nlp_data import prepare_nlp_data
+from scripts.analysis.prepare_nlp_data import prepare_nlp_data
 
 
 def test_prepare_preserves_duplicates_and_literal_na(tmp_path):

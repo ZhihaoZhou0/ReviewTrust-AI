@@ -13,7 +13,7 @@ Download the pinned files and repeat the audit from the repository root:
     mkdir -p data/raw
     curl -fL -o data/raw/products.csv https://huggingface.co/datasets/datahiveai/Amazon-Reviews-Dataset/resolve/2531d9083bd3aab11261eab7e69d0d0f358a6d6f/products.csv
     curl -fL -o data/raw/reviews.csv https://huggingface.co/datasets/datahiveai/Amazon-Reviews-Dataset/resolve/2531d9083bd3aab11261eab7e69d0d0f358a6d6f/reviews.csv
-    python3 pipeline/audit_dataset.py --products data/raw/products.csv --reviews data/raw/reviews.csv --output docs/data-audit.json
+    python3 pipeline/audit_dataset.py --products data/raw/products.csv --reviews data/raw/reviews.csv --output docs/data/data-audit.json
 
 ## Actual CSV structure
 
