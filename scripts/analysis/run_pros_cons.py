@@ -2,17 +2,17 @@
 
 Examples (from the repository root):
 
-    # B1 NLP view (prepare_nlp_data.py -> reviews_b1_nlp.csv), all products
-    python run_pros_cons.py
+    # B1 NLP view (scripts/analysis/prepare_nlp_data.py -> reviews_b1_nlp.csv), all products
+    python -m scripts.analysis.run_pros_cons
 
     # Quick run on the 50 most-reviewed products (same selection as run_similarity.py)
-    python run_pros_cons.py --top-products 50
+    python -m scripts.analysis.run_pros_cons --top-products 50
 
     # A1 cleaned table directly (same keys as the B1 view)
-    python run_pros_cons.py --input data/processed/reviews_clean.csv
+    python -m scripts.analysis.run_pros_cons --input data/processed/reviews_clean.csv
 
     # Optional: rank by B1 text-reliability weights (run_weighted_rating.py output)
-    python run_pros_cons.py --weights data/processed/weighted_review_results.csv
+    python -m scripts.analysis.run_pros_cons --weights data/processed/weighted_review_results.csv
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def load_reviews(
 ) -> pd.DataFrame:
     """Read a review CSV and return it in the B2 internal schema."""
     if not path.exists():
-        raise FileNotFoundError(f"Missing {path}. Run prepare_nlp_data.py first (or pass --input).")
+        raise FileNotFoundError(f"Missing {path}. Run python -m scripts.analysis.prepare_nlp_data first (or pass --input).")
     raw = pd.read_csv(path, low_memory=False)
     reviews = prepare_reviews(raw, id_column=id_column)
 

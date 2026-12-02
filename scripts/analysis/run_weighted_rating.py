@@ -24,7 +24,7 @@ PRODUCT_OUTPUT = Path(
 def main():
     if not INPUT_PATH.exists():
         raise FileNotFoundError(
-            f"Missing {INPUT_PATH}. Run run_similarity.py first."
+            f"Missing {INPUT_PATH}. Run python -m scripts.analysis.run_similarity first."
         )
 
     df = pd.read_csv(INPUT_PATH, low_memory=False)

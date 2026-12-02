@@ -298,10 +298,10 @@ The tests use fixture data and require no dataset downloads or model credentials
 
 ## Evaluation Notes
 
-The search evaluation script is available at `scripts/evaluate_search.py`:
+The search evaluation script is available at `scripts/analysis/evaluate_search.py`:
 
 ```bash
-python -m scripts.evaluate_search
+python -m scripts.analysis.evaluate_search
 ```
 
 The preliminary retrieval experiment used **three queries and one labeled expected product per query**:
@@ -341,5 +341,5 @@ The B2 pipeline also has labeled evaluation and human-review tooling; see the so
 | [`docs/`](docs/) | Architecture, setup, data quality, run evidence and dashboard guides |
 | [`data/processed/`](data/processed/) | Checked-in DataHive demo outputs used by the dashboard. Raw inputs and other generated data stay local. |
 
-Run the standalone analysis commands at the repository root as documented in
+Run the standalone analysis tools with `python -m scripts.analysis.<module>` from the repository root. See
 the [B1 guide](docs/B1_REVIEW_RELIABILITY.md) and [B2 guide](docs/b2-pros-cons.md).

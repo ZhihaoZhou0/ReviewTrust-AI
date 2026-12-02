@@ -1,16 +1,16 @@
 """B2 NLP evaluation commands.
 
     # 1. Gold-label metrics (seed set or your own labeled sample)
-    python evaluate_pros_cons.py gold --gold tests/fixtures/pros_cons_seed_gold.csv
-    python evaluate_pros_cons.py gold --gold data/processed/evaluation/gold_sentences.csv --sentiment lexicon vader
+    python -m scripts.analysis.evaluate_pros_cons gold --gold tests/fixtures/pros_cons_seed_gold.csv
+    python -m scripts.analysis.evaluate_pros_cons gold --gold data/processed/evaluation/gold_sentences.csv --sentiment lexicon vader
 
     # 2. Automatic checks on real data (run run_pros_cons.py first)
-    python evaluate_pros_cons.py auto            # uses the scope of the last run
+    python -m scripts.analysis.evaluate_pros_cons auto            # uses the scope of the last run
 
     # 3. Export templates for human labeling / review
-    python evaluate_pros_cons.py sample --n-per-star 40
-    python evaluate_pros_cons.py sheet --n-products 20
-    python evaluate_pros_cons.py score-sheet --sheet data/processed/evaluation/product_review_sheet.csv
+    python -m scripts.analysis.evaluate_pros_cons sample --n-per-star 40
+    python -m scripts.analysis.evaluate_pros_cons sheet --n-products 20
+    python -m scripts.analysis.evaluate_pros_cons score-sheet --sheet data/processed/evaluation/product_review_sheet.csv
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from analytics.pros_cons_evaluation import (
     subsample_stability,
 )
 from nlp.pros_cons.sentiment import get_sentiment_scorer
-from run_pros_cons import DEFAULT_INPUT, load_reviews
+from scripts.analysis.run_pros_cons import DEFAULT_INPUT, load_reviews
 
 
 PROCESSED = Path("data/processed")

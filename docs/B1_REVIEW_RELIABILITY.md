@@ -92,19 +92,19 @@ Run the following commands from the repository root after installing the project
 **Step 1 — Prepare NLP data**
 
 ```bash
-python prepare_nlp_data.py
+python -m scripts.analysis.prepare_nlp_data
 ```
 
 **Step 2 — Run similarity analysis**
 
 ```bash
-python run_similarity.py --all-products
+python -m scripts.analysis.run_similarity --all-products
 ```
 
 **Step 3 — Generate weighted ratings**
 
 ```bash
-python run_weighted_rating.py
+python -m scripts.analysis.run_weighted_rating
 ```
 
 **Step 4 — Run tests**

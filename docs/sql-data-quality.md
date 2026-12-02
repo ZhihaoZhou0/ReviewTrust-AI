@@ -20,7 +20,7 @@ psql -X -w -v ON_ERROR_STOP=1 -f database/data_quality.sql
 sql_file="$PWD/database/data_quality.sql"
 export_dir="$(mktemp -d)"
 (cd "$export_dir" && psql -X -w -q -v ON_ERROR_STOP=1 -v export_csv=true -f "$sql_file")
-python scripts/plot_data_quality.py "$export_dir"
+python -m scripts.analysis.plot_data_quality "$export_dir"
 ```
 
 Chart generation requires Matplotlib. CSV exports require only the PostgreSQL client and database.
