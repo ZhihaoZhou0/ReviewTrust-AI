@@ -1,5 +1,7 @@
 # ReviewTrust AI
 
+[![CI workflow status](https://github.com/ZhihaoZhou0/ReviewTrust-AI/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/ZhihaoZhou0/ReviewTrust-AI/actions/workflows/ci.yml?query=branch%3Amain)
+
 **Trust the reviews before you trust the stars.**
 
 *Can a 4.8-star product rating tell you what shoppers really experienced?*
@@ -25,10 +27,14 @@ The application uses a **historical review snapshot**. Its trust signals are exp
 
 ## Architecture and Tech Stack
 
+See the [system architecture diagram](docs/system-architecture.md) and
+[database ERD](docs/airflow-incremental.md#database-erd) for the multi-source
+data flow, runtime services and automated checks.
+
 | Component | Implementation |
 |---|---|
-| Data source | Pinned historical DataHive Amazon Reviews snapshot |
-| Data engineering | Python, pandas, CSV validation and cleaning, PostgreSQL, transactional loading, Apache Airflow |
+| Data sources | Pinned DataHive Amazon Reviews snapshot and McAuley Lab Amazon Reviews 2023 All_Beauty sample |
+| Data engineering | Python, Polars, PostgreSQL, transactional loading and Apache Airflow |
 | Review reliability (B1) | TF-IDF review similarity, duplicate detection, heuristic review weights, trust-adjusted sample ratings |
 | Review understanding (B2) | Lexicon-based aspect extraction, sentence/clause segmentation, negation-aware sentiment rules, supporting excerpts |
 | Keyword search | Custom BM25 over product titles and category information |
@@ -36,7 +42,7 @@ The application uses a **historical review snapshot**. Its trust signals are exp
 | Hybrid ranking | Weighted RRF: 30% BM25, 70% Sentence-BERT |
 | AI Shopping Agent | Natural-language preference extraction through Inkling when available, local fallback, B1/B2 evidence-based comparisons |
 | Application | Streamlit, Python data access layer, HTML/CSS |
-| Validation | Pytest regression tests, NLP evaluations, retrieval benchmark, manual UI walkthroughs |
+| Validation | GitHub Actions, pytest with PostgreSQL integration tests, Ruff, Airflow smoke checks, NLP and retrieval evaluations |
 
 The MVP uses a **Python data access layer**, not a separate FastAPI service. Product and review records are stored in PostgreSQL; precomputed B1/B2 analysis files are read by the dashboard. The current local demo uses Docker-based PostgreSQL.
 
