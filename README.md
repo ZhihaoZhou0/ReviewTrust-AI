@@ -10,6 +10,10 @@ ReviewTrust AI is a consumer-focused product discovery and review intelligence p
 
 The application uses a **historical review snapshot**. Its trust signals are experimental, explainable indicators—not proof that any particular review is fraudulent.
 
+[Run locally](#run-locally) · [System architecture](docs/system-architecture.md) · [SQL analysis](docs/sql-data-quality.md)
+
+[![ReviewTrust AI dashboard with the AI Advisor, Compare, and Explore tabs](docs/readme/dashboard-overview.png)](docs/readme/dashboard-overview.png)
+
 ## Key Features
 
 1. **Hybrid product search:** Search by product name, ASIN, or natural-language description. A custom BM25 retriever is combined with pretrained Sentence-BERT (`all-MiniLM-L6-v2`) embeddings using Weighted Reciprocal Rank Fusion (RRF).
@@ -24,6 +28,10 @@ The application uses a **historical review snapshot**. Its trust signals are exp
 1. In **Explore**, search `something to keep my drinks cold` to find related products without using their exact names.
 2. In **Compare**, inspect two products' sampled ratings, trust-adjusted ratings, and recurring pros and cons.
 3. In **AI Advisor**, enter shopping priorities and up to five supported Amazon product links to request a review-backed recommendation.
+
+[![Two products compared side by side by product-page rating, review sample mean, and trust-adjusted rating](docs/readme/product-comparison.png)](docs/readme/product-comparison.png)
+
+The **Compare** view brings rating differences and reliability signals into the same view.
 
 ## Architecture and Tech Stack
 
@@ -83,6 +91,13 @@ Most reviewed products have at most 100 sampled reviews. **Product-page ratings 
 A1 verifies raw-file SHA-256 digests, cleans CSV data without collapsing repeated reviews, creates PostgreSQL tables and indexes, and imports the snapshot transactionally.
 
 A2 checks cleaned data against the A1 contract and audited counts, uses transactional batch checkpoints, and orchestrates verification, cleaning, validation, loading, and monitoring with Airflow. Replayed batches are skipped by source position; repeated review content remains available for analysis.
+
+Adding the McAuley All_Beauty sample brings the validated snapshot to **275,966
+reviews across 15,608 catalog products**. The chart shows the share of stored
+reviews at each star rating for each source. The [SQL analysis](docs/sql-data-quality.md)
+explains how coverage and sampling affect the comparison.
+
+[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/data-quality-results/rating_distribution.png)](docs/sql-data-quality.md#rating-distribution)
 
 Detailed documentation:
 
