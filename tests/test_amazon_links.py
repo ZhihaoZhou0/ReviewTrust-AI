@@ -24,6 +24,13 @@ class TestAmazonLinks(unittest.TestCase):
         )
         self.assertEqual(result, "B0XXXXXXXX")
 
+    def test_url_with_tracking_and_variant_parameters(self):
+        result = extract_asin(
+            "https://www.amazon.com/dp/B085DVHQ57"
+            "?lv=shuf&channelId=425&plpRedirect=mhFallback&th=1"
+        )
+        self.assertEqual(result, "B085DVHQ57")
+
     def test_gp_product_url(self):
         result = extract_asin(
             "https://www.amazon.com/gp/product/B0XXXXXXXX"

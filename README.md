@@ -74,7 +74,7 @@ The routing threshold and fusion weights are implementation choices, not proven 
 | D – Dashboard | AI Advisor, Compare, Explore, and review evidence | Integrated |
 | Hybrid Product Search | BM25, Sentence-BERT, RRF, and search evaluation | Integrated |
 | AI Shopping Agent | Requirements parsing, evidence-based ranking, optional Inkling and local fallback | Integrated |
-| Regression Validation | 90 tests and 10 subtests passed on the tested `main` version | Passed |
+| Regression Validation | Pytest, PostgreSQL integration, Ruff and Airflow smoke checks | [CI status](https://github.com/ZhihaoZhou0/ReviewTrust-AI/actions/workflows/ci.yml?query=branch%3Amain) |
 
 ## Data Foundation and Pipeline
 
@@ -105,6 +105,7 @@ Detailed documentation:
 - [Data Contract](docs/data-contract.md)
 - [Database Setup](docs/database-setup.md)
 - [A2 Pipeline Guide](docs/etl-pipeline.md)
+- [McAuley Ingestion and Analytics](docs/mcauley-workflow.md)
 - [Dashboard Guide](docs/dashboard-handoff.md)
 
 ## Run Locally
@@ -221,7 +222,7 @@ $env:MKL_NUM_THREADS = '1'
 python -m pytest tests/ -q
 ```
 
-**Latest confirmed local regression result on the tested `main` version (`b557a17`): 90 passed, 10 subtests passed.**
+See [Automated Testing](#automated-testing) for PostgreSQL integration checks and the GitHub workflow.
 
 If third-party pytest plugin auto-loading interferes with local test execution, it can be disabled for that shell:
 
@@ -327,6 +328,18 @@ The B2 pipeline also has labeled evaluation and human-review tooling; see the so
 - The core dashboard requires a populated PostgreSQL database; AI preference extraction can fall back when Inkling is unavailable.
 - Requirements that cannot be verified from available catalog and review evidence should be treated as uncertain rather than confirmed matches.
 
-## Project Documentation
+## Repository Layout
 
-For detailed UI behavior, data interfaces, and local setup notes, see the [Dashboard Guide](docs/dashboard-handoff.md). For pipeline details, see the other guides linked under [Data Foundation and Pipeline](#data-foundation-and-pipeline).
+| Location | Responsibility |
+| --- | --- |
+| [`pipeline/`](pipeline/) and [`dags/`](dags/) | Source verification, cleaning, database loading, quality gates and Airflow orchestration |
+| [`database/`](database/) | PostgreSQL schema, migrations, load SQL and quality queries |
+| [`nlp/`](nlp/) and [`analytics/`](analytics/) | Review reliability, pros and cons extraction and evaluation logic |
+| [`dashboard/`](dashboard/) and [`shopping_agent/`](shopping_agent/) | Streamlit views, product search, data access and AI Advisor |
+| [`scripts/`](scripts/) and [`tests/`](tests/) | Verification, reporting utilities, test fixtures and automated tests |
+| [`experiments/`](experiments/) | Exploratory notebooks, benchmarks and diagnostics |
+| [`docs/`](docs/) | Architecture, setup, data quality, run evidence and dashboard guides |
+| [`data/processed/`](data/processed/) | Checked-in DataHive demo outputs used by the dashboard. Raw inputs and other generated data stay local. |
+
+Run the standalone analysis commands at the repository root as documented in
+the [B1 guide](docs/B1_REVIEW_RELIABILITY.md) and [B2 guide](docs/b2-pros-cons.md).
