@@ -1,5 +1,7 @@
 # ReviewTrust AI
 
+[![CI workflow status](https://github.com/ZhihaoZhou0/ReviewTrust-AI/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/ZhihaoZhou0/ReviewTrust-AI/actions/workflows/ci.yml?query=branch%3Amain)
+
 **Trust the reviews before you trust the stars.**
 
 *Can a 4.8-star product rating tell you what shoppers really experienced?*
