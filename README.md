@@ -153,6 +153,17 @@ rating breakdown, review dates, and excerpts alongside the average.
 
 [![Distribution of product-level gaps between the sampled rating and the historical product-page rating](docs/evidence/data-quality/product-review-evidence.png)](docs/sql-data-quality.md#product-level-rating-evidence)
 
+<details>
+<summary>See the low-star, recency, and exact-repeat findings</summary>
+
+![Two high-rating cohorts and the shares with at least five percent low-star records](docs/evidence/data-quality/product-low-star-evidence.png)
+
+![Coverage of two 90-day windows and half-star changes among eligible products](docs/evidence/data-quality/product-recency-evidence.png)
+
+![Prevalence of exact repeats and sensitivity of sample means after collapsing them](docs/evidence/data-quality/product-exact-repeat-evidence.png)
+
+</details>
+
 ### Multi-Source ETL: McAuley All_Beauty
 
 The pipeline integrates the McAuley Lab Amazon Reviews 2023 All_Beauty dataset alongside the existing DataHive snapshot.

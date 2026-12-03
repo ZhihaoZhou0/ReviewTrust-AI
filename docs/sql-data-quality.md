@@ -88,8 +88,9 @@ label the catalog rating and sample mean separately. Exact repeats were common
 in this cohort, but they had little effect on the mean under this specific
 sensitivity check. The results describe eligible products in the pinned
 snapshot. They do not measure user preference, review authenticity, or the
-effects of near-duplicate down-weighting. The 50-record cutoff is an analysis
-rule for this report, not a dashboard eligibility rule.
+effects of near-duplicate down-weighting. The 50-record cutoff defines the report cohort. Dashboard eligibility uses its own rules.
+
+![Prevalence of exact repeats and the share of products whose mean shifted at least one tenth of a star](evidence/data-quality/product-exact-repeat-evidence.png)
 
 The [recorded export](evidence/data-quality/product-review-evidence.csv) was
 generated in read-only mode against the verified PostgreSQL 16 integration
@@ -98,7 +99,7 @@ connection environment variables:
 
 ```bash
 psql -X -w -q --csv -v ON_ERROR_STOP=1 -f database/product_review_evidence.sql > product-review-evidence.csv
-python -m scripts.analysis.plot_product_review_evidence product-review-evidence.csv product-review-evidence.png
+python -m scripts.analysis.plot_product_review_evidence product-review-evidence.csv product-review-evidence.png --supporting
 ```
 
 ### Low-star feedback behind high ratings
@@ -114,6 +115,8 @@ records, and the analysis does not estimate rates of product defects or returns.
 The result gives a shopper a reason to open the star breakdown and read
 negative excerpts even when the mean is high.
 
+![Low-star review shares in two high-rating cohorts](evidence/data-quality/product-low-star-evidence.png)
+
 ### Recent and prior review windows
 
 We compared two adjacent 90-day windows anchored to the snapshot's last
@@ -126,3 +129,5 @@ half a star higher for 20, or 39 of 852 combined (4.6%). Review dates help
 shoppers assess recency, while the eligibility count shows where this
 comparison has enough observed evidence. The sample can reflect collection and
 selection, and the difference does not establish changes to the product itself.
+
+![Product coverage and half-star changes across adjacent review windows](evidence/data-quality/product-recency-evidence.png)
