@@ -331,18 +331,18 @@ def test_sql_exports_reconcile_sources_and_calendar(
 
 
 def test_product_evidence_separates_rating_gap_from_duplicate_effect(postgres_dsn, tmp_path):
-    single_low_rating = {**datahive_review(1, "2020-01-15"), "stars": 1}
-    rows = [
-        single_low_rating,
-        *(
-            {**datahive_review(position, "2020-01-15"), "stars": 4}
-            for position in range(2, 51)
-        ),
-        *(
-            {**single_low_rating, "source_row_number": position}
-            for position in range(51, 71)
-        ),
+    previous = [(position, "2020-04-01", 1 if position <= 3 else 4)
+                for position in range(1, 26)]
+    latest = [(position, "2020-04-02", 3) for position in range(26, 50)]
+    latest.append((50, "2020-06-30", 3))
+    unique = [
+        {**datahive_review(position, review_date), "stars": stars}
+        for position, review_date, stars in previous + latest
     ]
+    repeated = [
+        {**unique[0], "source_row_number": position} for position in range(51, 71)
+    ]
+    rows = unique + repeated
     with psycopg.connect(postgres_dsn, autocommit=True) as conn:
         batch_id = incremental.make_batch_id(rows, 1)
         assert incremental.load_batch(conn, rows, batch_id, 1) == 70
@@ -359,6 +359,15 @@ def test_product_evidence_separates_rating_gap_from_duplicate_effect(postgres_ds
     assert summary["at_least_50"] == "1"
     assert summary["products_with_repeats"] == "1"
     assert summary["repeat_shift_at_least_point_one"] == "1"
-    assert summary["median_absolute_listing_gap_stars"] == "0.560"
+    assert summary["median_absolute_listing_gap_stars"] == "1.180"
     assert summary["below_at_least_half_star"] == "1"
     assert summary["within_quarter_star"] == "0"
+    assert summary["high_listing_products"] == "1"
+    assert summary["high_listing_with_five_pct_low"] == "1"
+    assert summary["high_listing_with_ten_pct_low"] == "0"
+    assert summary["high_sample_products"] == "0"
+    assert summary["snapshot_end"] == "2020-06-30"
+    assert summary["comparable_window_products"] == "1"
+    assert summary["latest_lower_by_half_star"] == "1"
+    assert summary["latest_higher_by_half_star"] == "0"
+    assert summary["median_absolute_window_gap_stars"] == "0.640"

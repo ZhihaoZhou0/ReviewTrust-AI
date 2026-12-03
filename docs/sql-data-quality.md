@@ -100,3 +100,29 @@ connection environment variables:
 psql -X -w -q --csv -v ON_ERROR_STOP=1 -f database/product_review_evidence.sql > product-review-evidence.csv
 python -m scripts.analysis.plot_product_review_evidence product-review-evidence.csv product-review-evidence.png
 ```
+
+### Low-star feedback behind high ratings
+
+Within the same 2,558-product cohort, 1,865 products had a historical catalog
+rating of at least 4.50 stars. In their deduplicated samples, 185 (9.9%) had a
+one- or two-star share of at least 5%, and 75 (4.0%) reached 10%. To check whether
+this was only a difference between the catalog and the sample, we applied the
+same 4.50-star threshold to the deduplicated sample mean itself. Of 2,051
+qualifying products, 70 (3.4%) still had at least 5% low-star records. Each
+percentage has its own product denominator. These are shares of observed review
+records, and the analysis does not estimate rates of product defects or returns.
+The result gives a shopper a reason to open the star breakdown and read
+negative excerpts even when the mean is high.
+
+### Recent and prior review windows
+
+We compared two adjacent 90-day windows anchored to the snapshot's last
+publication date, July 17, 2025. The recent window ran from April 19 to July 17
+and the earlier window from January 19 to April 18, all inclusive. We required
+at least 20 distinct records for the same product in each window. That retained
+852 of 2,558 products (33.3%). The median absolute change was 0.110 stars.
+The recent mean was at least half a star lower for 19 products and at least
+half a star higher for 20, or 39 of 852 combined (4.6%). Review dates help
+shoppers assess recency, while the eligibility count shows where this
+comparison has enough observed evidence. The sample can reflect collection and
+selection, and the difference does not establish changes to the product itself.

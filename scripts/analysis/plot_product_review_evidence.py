@@ -23,28 +23,30 @@ def plot_evidence(path: Path, output: Path) -> None:
     if total <= 0 or sum(counts) != total:
         raise ValueError("Rating-gap buckets must partition the eligible product cohort")
 
-    paper, ink, muted = "#FFFFFF", "#17283C", "#45617C"
+    paper, ink, muted = "#FFFFFF", "#012169", "#46566C"
     fig, ax = plt.subplots(figsize=(8.9, 4.7), facecolor=paper)
-    fig.subplots_adjust(left=.23, right=.94, top=.71, bottom=.19)
+    fig.subplots_adjust(left=.24, right=.94, top=.75, bottom=.19)
     shares = [count / total for count in counts]
     bars = ax.barh(
         labels, shares, height=.62,
-        color=["#AA553B", "#C68B76", "#294C70", "#64A6A0", "#217D77"],
+        color=["#637A9F", "#637A9F", ink, "#637A9F", "#637A9F"],
         zorder=3,
     )
     ax.bar_label(
         bars, labels=[f"{count:,}  ·  {share:.1%}" for count, share in zip(counts, shares, strict=True)],
-        padding=7, color=ink, fontsize=10,
+        padding=7, color=ink, fontsize=10, fontfamily="STIXGeneral",
     )
     ax.invert_yaxis()
     ax.set(xlim=(0, .9), xticks=[0, .2, .4, .6, .8])
     ax.xaxis.set_major_formatter(PercentFormatter(xmax=1))
     ax.tick_params(length=0, labelsize=10, colors=muted, pad=8)
+    for label in [*ax.get_xticklabels(), *ax.get_yticklabels()]:
+        label.set_fontfamily("STIXGeneral")
     ax.spines[:].set_visible(False)
-    ax.grid(axis="x", color="#DBE4EE", linewidth=.8)
-    fig.text(.065, .905, "How far are sample ratings from the catalog?", color=ink, fontsize=20, weight="bold")
-    fig.text(.065, .827, f"Sample mean minus historical product-page rating  ·  {total:,} DataHive products", color=muted, fontsize=11)
-    fig.text(.065, .06, "At least 50 distinct source records per product. Each product counts once.", color=muted, fontsize=9)
+    ax.grid(axis="x", color="#E1E6ED", linewidth=.8)
+    fig.text(.065, .915, "Sample ratings and historical catalog ratings", color=ink, fontsize=20, weight="bold", fontfamily="STIXGeneral")
+    fig.text(.065, .827, f"Sample mean minus historical product-page rating  ·  {total:,} DataHive products", color=muted, fontsize=11, fontfamily="STIXGeneral")
+    fig.text(.065, .06, "At least 50 distinct source records per product. Each product counts once.", color=muted, fontsize=9, fontfamily="STIXGeneral")
     fig.savefig(output, dpi=190)
     plt.close(fig)
 

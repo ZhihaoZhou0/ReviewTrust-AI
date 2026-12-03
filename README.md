@@ -143,10 +143,13 @@ record coverage, missing values, repeated records, and integrity for each source
 Among **2,558 DataHive products with at least 50 distinct source records**,
 105 (4.1%) have a sampled mean at least half a star away from their historical
 product-page rating. Keeping one contribution per exact source hash changed
-no product's sample mean by 0.10 stars or more in this cohort. The result supports
-displaying the catalog rating and sample mean separately. The
-[SQL analysis](docs/sql-data-quality.md#product-level-rating-evidence) explains the
-cohort, sensitivity check, and limitations.
+no product's sample mean by 0.10 stars or more in this cohort. Among **1,865 products listed at 4.5 stars or higher**, 185 (9.9%) had at least
+5% one- or two-star records in the deduplicated sample. A separate comparison of
+two adjacent 90-day windows was possible for 852 products. For 39 of those,
+the sample mean moved by at least half a star in either direction. The
+[SQL analysis](docs/sql-data-quality.md#product-level-rating-evidence) records
+the cohort, thresholds, and limits. The results show why the app exposes the
+rating breakdown, review dates, and excerpts alongside the average.
 
 [![Distribution of product-level gaps between the sampled rating and the historical product-page rating](docs/evidence/data-quality/product-review-evidence.png)](docs/sql-data-quality.md#product-level-rating-evidence)
 
