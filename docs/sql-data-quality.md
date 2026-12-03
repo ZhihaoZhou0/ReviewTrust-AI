@@ -1,6 +1,6 @@
 # SQL analytics and data quality
 
-The [PostgreSQL query suite](../database/data_quality.sql) reads one consistent snapshot in a read-only, repeatable-read transaction. The [results folder](evidence/data-quality/) contains six aggregate CSVs and two charts.
+The [product-level analysis](#product-level-rating-evidence) explains the ratings displayed in the dashboard. The [PostgreSQL diagnostic suite](../database/data_quality.sql) audits the loaded sources in a read-only, repeatable-read transaction. The [results folder](evidence/data-quality/) contains the six diagnostic exports, the product-level export, and their charts.
 
 | Query | Output | Measurement |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ python -m scripts.analysis.plot_data_quality "$export_dir"
 
 Chart generation requires Matplotlib. CSV exports require only the PostgreSQL client and database.
 
-## December 1, 2026 snapshot findings
+## December 1, 2026 snapshot diagnostics
 
 The results come from PostgreSQL 16 after a fresh Airflow run of the pinned DataHive snapshot and the McAuley All_Beauty sample of 20,000 reviews prepared with seed 706 and a candidate limit of 80,000. Source inputs and validation logs are recorded in the [Airflow verification notes](airflow-incremental.md#december-1-2026-validation).
 
@@ -54,3 +54,49 @@ DataHive has 75.467% five-star reviews and 1.197% one-star reviews. McAuley has 
 DataHive spans July 1999 to July 2025 and peaks in June 2025 at 68,882 reviews. About 76.6% of its rows were published in 2025. McAuley spans October 2002 to September 2023 and peaks in March 2021 at 421 reviews. The chart uses separate y-axis scales because the two datasets have different observation volumes. These are counts in the imported snapshots and can reflect source collection and sample coverage. Use the year-over-year column when both months are interior to the observed window and the prior-year count is positive. The boundary flag identifies the first and last observed month for each source.
 
 ![Two time-series panels showing monthly review counts for DataHive and McAuley with independent vertical scales](evidence/data-quality/monthly_review_trends.png)
+
+## Product-level rating evidence
+
+**Question.** How far is a product's review-sample mean from the historical
+rating shown in its catalog entry, and how sensitive is that mean to exact
+repeats? The catalog rating is a historical reference from a different rating
+population. A difference does not identify which measure is more accurate.
+
+**Method.** The [product-level SQL](../database/product_review_evidence.sql)
+uses the pinned DataHive cohort and gives each ASIN equal weight. It groups
+reviews by ASIN and source-row hash, keeping the original review count. For
+the rating analysis, it selects products with at least 50 distinct hash
+groups. The sample mean uses one contribution per hash group. The sensitivity
+check compares it with the mean over all review rows for the same product.
+This check handles exact repeats only. The dashboard's reliability model also
+uses similarity signals and is a separate calculation.
+
+| Result | Value |
+| --- | ---: |
+| Catalog products with reviews | 2,689 of 2,727 |
+| Products with at least 50 distinct records | 2,558 of 2,689 reviewed products (95.1%) |
+| Median absolute gap from the historical product-page rating | 0.150 stars |
+| Gap of at least 0.50 stars | 105 of 2,558 (4.1%) |
+| Products containing exact repeats in the eligible cohort | 1,905 of 2,558 (74.5%) |
+| 95th percentile absolute change after collapsing repeats | 0.017 stars |
+| Products whose mean changed by at least 0.10 stars | 0 of 2,558 |
+
+![Product-level gaps between deduplicated sample means and historical catalog ratings](evidence/data-quality/product-review-evidence.png)
+
+The distribution shows why the dashboard should expose the review count and
+label the catalog rating and sample mean separately. Exact repeats were common
+in this cohort, but they had little effect on the mean under this specific
+sensitivity check. The results describe eligible products in the pinned
+snapshot. They do not measure user preference, review authenticity, or the
+effects of near-duplicate down-weighting. The 50-record cutoff is an analysis
+rule for this report, not a dashboard eligibility rule.
+
+The [recorded export](evidence/data-quality/product-review-evidence.csv) was
+generated in read-only mode against the verified PostgreSQL 16 integration
+database. To reproduce it, use the same loaded snapshot and standard PostgreSQL
+connection environment variables:
+
+```bash
+psql -X -w -q --csv -v ON_ERROR_STOP=1 -f database/product_review_evidence.sql > product-review-evidence.csv
+python -m scripts.analysis.plot_product_review_evidence product-review-evidence.csv product-review-evidence.png
+```

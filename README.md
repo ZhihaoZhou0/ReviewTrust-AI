@@ -17,10 +17,10 @@ The application uses a **historical review snapshot**. Its trust signals are exp
 ## Key Features
 
 1. **Hybrid product search:** Search by product name, ASIN, or natural-language description. A custom BM25 retriever is combined with pretrained Sentence-BERT (`all-MiniLM-L6-v2`) embeddings using Weighted Reciprocal Rank Fusion (RRF).
-2. **Review reliability (B1):** Compare product-page ratings, sample-average ratings, and experimental trust-adjusted ratings; see how many review weights were adjusted.
-3. **Evidence-backed pros and cons (B2):** Extract recurring positive and negative product aspects using a lexicon-based NLP pipeline with clause segmentation and negation handling, supported by original review excerpts.
-4. **Product comparison:** Compare two products by Amazon URL or product selection, with ratings, B1 indicators, B2 themes, and original review evidence side by side.
-5. **AI Shopping Agent:** Compare up to five supported Amazon products using natural-language preferences, B1/B2 evidence, and optional Thinking Machines Inkling preference extraction. When model inference is unavailable, the agent transparently falls back to local parsing.
+2. **Review reliability:** Compare product-page ratings, sample-average ratings, and experimental trust-adjusted ratings; see how many review weights were adjusted.
+3. **Evidence-backed pros and cons:** Extract recurring positive and negative product aspects using a lexicon-based NLP pipeline with clause segmentation and negation handling, supported by original review excerpts.
+4. **Product comparison:** Compare two products by Amazon URL or product selection, with ratings, trust-adjusted ratings, recurring themes, and original review evidence side by side.
+5. **AI Shopping Agent:** Compare up to five supported Amazon products using natural-language preferences, trust-adjusted ratings and review themes, and optional Thinking Machines Inkling preference extraction. When model inference is unavailable, the agent transparently falls back to local parsing.
 6. **Three-view Streamlit dashboard:** Navigate between **AI Advisor**, **Compare**, and **Explore** to discover products, inspect evidence, and make comparisons.
 
 ### Example workflow
@@ -35,7 +35,7 @@ The **Compare** view brings rating differences and reliability signals into the 
 
 ### AI Shopping Agent
 
-> I need an insulated water bottle for my commute. It must have stainless steel. Design and durability matter most.
+> I’m choosing an insulated water bottle for my daily commute. Keeping drinks cold, ease of use, and leak resistance matter most.
 
 Give the Advisor a shopping request and up to five Amazon product links.
 It checks must-haves against the catalog, ranks eligible products against
@@ -43,18 +43,17 @@ your priorities, and shows the rating, review themes, and evidence behind
 each match. This run uses the built-in local preference parser. An Inkling
 API key enables model-based preference extraction.
 
-[![AI Advisor results ranking two bottles with matched priorities, B1 ratings, review themes, and expandable evidence](docs/assets/readme/ai-advisor-shortlist.png)](docs/assets/readme/ai-advisor-shortlist.png)
+[![AI Advisor results ranking two bottles with matched priorities, trust-adjusted ratings, review themes, and expandable evidence](docs/assets/readme/ai-advisor-shortlist.png)](docs/assets/readme/ai-advisor-shortlist.png)
 
 ### NLP review analysis
 
-Open a product in **Explore** to see what drives its ratings. **B1** uses
+Open a product in **Explore** to see what drives its ratings. **Review reliability analysis** uses
 TF-IDF similarity and duplicate detection to adjust how much individual
-reviews contribute to the sample rating. **B2** extracts recurring product
+reviews contribute to the sample rating. **Pros and cons analysis** extracts recurring product
 aspects and their sentiment. Expand a theme to see supporting excerpts.
-In this example, reviewers praise temperature retention and describe trouble
-fitting the bottle in a car cup holder.
+The Explore view keeps the theme counts and their supporting excerpts together.
 
-[![Explore view with trust-adjusted ratings and expanded temperature retention and cup holder fit evidence](docs/assets/readme/nlp-review-evidence.png)](docs/assets/readme/nlp-review-evidence.png)
+[![Explore view with trust-adjusted ratings and recurring review themes and supporting excerpts](docs/assets/readme/nlp-review-evidence.png)](docs/assets/readme/nlp-review-evidence.png)
 
 ## Architecture and Tech Stack
 
@@ -66,16 +65,16 @@ data flow, runtime services and automated checks.
 |---|---|
 | Data sources | Pinned DataHive Amazon Reviews snapshot and McAuley Lab Amazon Reviews 2023 All_Beauty sample |
 | Data engineering | Python, Polars, PostgreSQL, transactional loading and Apache Airflow |
-| Review reliability (B1) | TF-IDF review similarity, duplicate detection, heuristic review weights, trust-adjusted sample ratings |
-| Review understanding (B2) | Lexicon-based aspect extraction, sentence/clause segmentation, negation-aware sentiment rules, supporting excerpts |
+| Review reliability | TF-IDF review similarity, duplicate detection, heuristic review weights, trust-adjusted sample ratings |
+| Pros and cons extraction | Lexicon-based aspect extraction, sentence/clause segmentation, negation-aware sentiment rules, supporting excerpts |
 | Keyword search | Custom BM25 over product titles and category information |
 | Semantic search | Sentence Transformers `all-MiniLM-L6-v2`, 384-dimensional embeddings, cosine similarity |
 | Hybrid ranking | Weighted RRF: 30% BM25, 70% Sentence-BERT |
-| AI Shopping Agent | Natural-language preference extraction through Inkling when available, local fallback, B1/B2 evidence-based comparisons |
+| AI Shopping Agent | Preference extraction with Inkling or local fallback, plus rankings informed by trust-adjusted ratings and review themes |
 | Application | Streamlit, Python data access layer, HTML/CSS |
 | Validation | GitHub Actions, pytest with PostgreSQL integration tests, Ruff, Airflow smoke checks, NLP and retrieval evaluations |
 
-The MVP uses a **Python data access layer**, not a separate FastAPI service. Product and review records are stored in PostgreSQL; precomputed B1/B2 analysis files are read by the dashboard. The current local demo uses Docker-based PostgreSQL.
+The MVP uses a **Python data access layer**, not a separate FastAPI service. Product and review records are stored in PostgreSQL; precomputed review reliability and pros and cons files are read by the dashboard. The current local demo uses Docker-based PostgreSQL.
 
 ### Search behavior
 
@@ -91,9 +90,9 @@ The routing threshold and fusion weights are implementation choices, not proven 
 |---|---|---|
 | A1 – Data Foundation | Source audit, cleaning, schema, PostgreSQL snapshot import | Integrated |
 | A2 – Data Pipeline | Data quality, incremental loading, Airflow orchestration | Integrated |
-| B1 – Trust Analytics | Review reliability signals and trust-adjusted ratings | Integrated |
-| B2 – NLP | Aspect-based pros/cons extraction and evaluation | Integrated |
-| C – Integration | PostgreSQL access and B1/B2 result adapters | Integrated |
+| Review reliability | Review reliability signals and trust-adjusted ratings | Integrated |
+| Pros and cons extraction | Aspect-based pros/cons extraction and evaluation | Integrated |
+| Dashboard integration | PostgreSQL access and analysis result adapters | Integrated |
 | D – Dashboard | AI Advisor, Compare, Explore, and review evidence | Integrated |
 | Hybrid Product Search | BM25, Sentence-BERT, RRF, and search evaluation | Integrated |
 | AI Shopping Agent | Requirements parsing, evidence-based ranking, optional Inkling and local fallback | Integrated |
@@ -129,18 +128,27 @@ The audited source contains:
 - **255,966 review rows**.
 - **3,832 additional rows with exactly repeated review content**, retained for analysis and traceability.
 
-Most reviewed products have at most 100 sampled reviews. **Product-page ratings and sample-review means are separate measures** and should not be interpreted as before/after effects of B1.
+Most reviewed products have at most 100 sampled reviews. **Product-page ratings and sample-review means are separate measures** and refer to different evidence populations. The effect of review weighting is measured against the corresponding unweighted sample.
 
 A1 verifies raw-file SHA-256 digests, cleans CSV data without collapsing repeated reviews, creates PostgreSQL tables and indexes, and imports the snapshot transactionally.
 
 A2 checks cleaned data against the A1 contract and audited counts, uses transactional batch checkpoints, and orchestrates verification, cleaning, validation, loading, and monitoring with Airflow. Replayed batches are skipped by source position; repeated review content remains available for analysis.
 
 Adding the McAuley All_Beauty sample brings the validated snapshot to **275,966
-reviews across 15,608 catalog products**. The chart shows the share of stored
-reviews at each star rating for each source. The [SQL analysis](docs/sql-data-quality.md)
-explains how coverage and sampling affect the comparison.
+reviews across 15,608 catalog products**. The [SQL data-quality checks](docs/sql-data-quality.md)
+record coverage, missing values, repeated records, and integrity for each source.
 
-[![Grouped bars showing one- through five-star review shares for DataHive and McAuley All_Beauty](docs/evidence/data-quality/rating-distribution-by-source.png)](docs/sql-data-quality.md#rating-distribution)
+### Product-level rating evidence
+
+Among **2,558 DataHive products with at least 50 distinct source records**,
+105 (4.1%) have a sampled mean at least half a star away from their historical
+product-page rating. Keeping one contribution per exact source hash changed
+no product's sample mean by 0.10 stars or more in this cohort. The result supports
+displaying the catalog rating and sample mean separately. The
+[SQL analysis](docs/sql-data-quality.md#product-level-rating-evidence) explains the
+cohort, sensitivity check, and limitations.
+
+[![Distribution of product-level gaps between the sampled rating and the historical product-page rating](docs/evidence/data-quality/product-review-evidence.png)](docs/sql-data-quality.md#product-level-rating-evidence)
 
 ### Multi-Source ETL: McAuley All_Beauty
 
@@ -309,7 +317,7 @@ docker compose -f compose.yaml -f compose.airflow.yaml up -d --build --wait
 Place the pinned DataHive CSVs in `data/raw/`, then open
 `http://localhost:8080` and trigger `reviewtrust_etl`. The DAG can initialize
 an empty PostgreSQL database, incrementally load DataHive, then load and
-verify the McAuley All_Beauty sample before refreshing its B1/B2 dashboard
+verify the McAuley All_Beauty sample before refreshing its dashboard analysis
 outputs. Set `POSTGRES_PORT` or `AIRFLOW_PORT` to change the default host
 ports of 5433 and 8080. Docker tasks connect to `db:5432`.
 
@@ -346,11 +354,11 @@ The tests use fixture data and require no dataset downloads or model credentials
 |---|---|
 | Scalability | DataHive reviews are validated in batches, and Polars uses typed columns for McAuley validation. |
 | Modularity | Airflow schedules Python modules that can also run from the terminal. |
-| Reusability | Both importers share the cleaned column contract. McAuley analytics reuse the existing B1/B2 functions. |
+| Reusability | Both importers share the cleaned column contract. McAuley analytics reuse the reliability and pros and cons functions. |
 | Observability | Airflow logs task outcomes and retries. PostgreSQL stores DataHive batch checkpoints. |
 | Data Governance | Rows carry source labels and original row positions. Foreign keys enforce valid review-to-product links. |
 | Reliability | Transactional loads and guarded upserts make retries safe. Analytics record an input checkpoint after writing both outputs. |
-| Efficiency | PostgreSQL COPY stages incoming records, indexes support key lookups, and unchanged B1/B2 inputs reuse prior results. |
+| Efficiency | PostgreSQL COPY stages incoming records, indexes support key lookups, and unchanged analytics inputs reuse prior results. |
 | Security | Docker binds host-facing ports to loopback, reads database settings from environment variables and mounts pipeline code read-only. |
 
 ## Evaluation Notes
@@ -371,16 +379,16 @@ The preliminary retrieval experiment used **three queries and one labeled expect
 
 These numbers are a small reproducibility/smoke benchmark, **not a general accuracy estimate**. On this sample, Hybrid did not outperform standalone Sentence-BERT on MRR.
 
-The B2 pipeline also has labeled evaluation and human-review tooling; see the source code and project documentation for its specific evaluation protocol and results.
+The pros and cons extraction pipeline also has labeled evaluation and human-review tooling; see the source code and project documentation for its specific evaluation protocol and results.
 
 ## Limitations
 
 - Review data is historical, not a live Amazon feed; product availability and current ratings may differ.
 - Product-page ratings and sample-derived scores use different underlying populations.
 - Most products have limited sampled review coverage.
-- B1 trust-adjusted ratings are experimental estimates, **not official Amazon ratings**; unusual text patterns do not prove fraud.
-- Isolation Forest and review-level SBERT similarity were explored separately; they do not directly determine the current B1 weighted rating.
-- B2 pros and cons represent extracted patterns in available text, not guaranteed product properties.
+- Trust-adjusted ratings are experimental estimates, **not official Amazon ratings**; unusual text patterns do not prove fraud.
+- Isolation Forest and review-level SBERT similarity were explored separately; they do not directly determine the current trust-adjusted rating.
+- Extracted pros and cons represent extracted patterns in available text, not guaranteed product properties.
 - Search fusion weights and query routing were not optimized on a large benchmark.
 - The core dashboard requires a populated PostgreSQL database; AI preference extraction can fall back when Inkling is unavailable.
 - Requirements that cannot be verified from available catalog and review evidence should be treated as uncertain rather than confirmed matches.
@@ -401,4 +409,4 @@ The B2 pipeline also has labeled evaluation and human-review tooling; see the so
 | [`data/processed/`](data/processed/) | Checked-in DataHive demo outputs used by the dashboard. Raw inputs and other generated data stay local. |
 
 Run the standalone analysis tools with `python -m scripts.analysis.<module>` from the repository root. See
-the [B1 guide](docs/analysis/b1-review-reliability.md) and [B2 guide](docs/analysis/b2-pros-cons.md).
+the [review reliability guide](docs/analysis/b1-review-reliability.md) and [pros and cons guide](docs/analysis/b2-pros-cons.md).

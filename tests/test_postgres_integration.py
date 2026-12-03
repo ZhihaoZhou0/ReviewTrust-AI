@@ -50,6 +50,7 @@ def run_psql(dsn, cwd, *arguments):
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
+    return result.stdout
 
 
 def product_metadata(asin, title):
@@ -327,3 +328,37 @@ def test_sql_exports_reconcile_sources_and_calendar(
     assert months["2021-01-01"]["yoy_change_pct"] == ""  # Prior-year boundary.
     assert months["2021-02-01"]["yoy_change_pct"] == "-50.00"
     assert months["2021-03-01"]["yoy_change_pct"] == ""  # Current boundary.
+
+
+def test_product_evidence_separates_rating_gap_from_duplicate_effect(postgres_dsn, tmp_path):
+    single_low_rating = {**datahive_review(1, "2020-01-15"), "stars": 1}
+    rows = [
+        single_low_rating,
+        *(
+            {**datahive_review(position, "2020-01-15"), "stars": 4}
+            for position in range(2, 51)
+        ),
+        *(
+            {**single_low_rating, "source_row_number": position}
+            for position in range(51, 71)
+        ),
+    ]
+    with psycopg.connect(postgres_dsn, autocommit=True) as conn:
+        batch_id = incremental.make_batch_id(rows, 1)
+        assert incremental.load_batch(conn, rows, batch_id, 1) == 70
+
+    (summary,) = csv.DictReader(
+        run_psql(
+            postgres_dsn,
+            tmp_path,
+            "--csv",
+            "-f",
+            str(DATABASE_SQL / "product_review_evidence.sql"),
+        ).splitlines()
+    )
+    assert summary["at_least_50"] == "1"
+    assert summary["products_with_repeats"] == "1"
+    assert summary["repeat_shift_at_least_point_one"] == "1"
+    assert summary["median_absolute_listing_gap_stars"] == "0.560"
+    assert summary["below_at_least_half_star"] == "1"
+    assert summary["within_quarter_star"] == "0"

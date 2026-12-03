@@ -105,7 +105,7 @@ def rank_products(
             "title": product["title"],
             "score": round(score, 2),
             "rating_used": round(base_rating, 3),
-            "rating_source": "B1 trust-adjusted" if b1 is not None else "available product sample",
+            "rating_source": "Trust-adjusted sample rating" if b1 is not None else "available product sample",
             "matched_priorities": sorted(set(matched_priorities)),
             "citations": evidence[:3],
             "pros": list(b2.pros[:3]) if b2 is not None else [],

@@ -309,7 +309,7 @@ def render_pros_cons(asin: str) -> None:
 
     with st.container(key=f"compare_themes_{asin}"):
         st.markdown(
-            f'<div class="rt-theme-context"><span>B2 / REVIEW THEMES</span>'
+            f'<div class="rt-theme-context"><span>REVIEW THEMES</span>'
             f'<p>Patterns from <strong>{result.n_text_reviews:,} written reviews</strong>. Tap a row for evidence.</p></div>',
             unsafe_allow_html=True,
         )
@@ -341,7 +341,7 @@ def compare_card(item: ProductSnapshot, number: str) -> None:
         ("Rating from sample", sample_rating),
         ("Reviews in sample", f"{item.sample_review_count:,}"),
         ("Product-page rating count", f"{product.source_rating_count:,}"),
-        ("B1 rating change", rating_change),
+        ("Review weighting effect", rating_change),
         ("Reviews adjusted", adjusted_reviews),
     )
     metric_html = "".join(
@@ -357,7 +357,7 @@ def compare_card(item: ProductSnapshot, number: str) -> None:
         f'<div class="rt-compare-product-main"><div class="rt-compare-product-image">{product_image(product)}</div>'
         f'<div class="rt-compare-product-name"><small>{escape(product.category)} &nbsp;·&nbsp; {escape(product.asin)}</small>'
         f'<h3 title="{escape(product.title, quote=True)}">{escape(product.title)}</h3></div></div>'
-        f'<div class="rt-compare-trust"><div><span>B1 / TRUST-ADJUSTED RATING</span>'
+        f'<div class="rt-compare-trust"><div><span>TRUST-ADJUSTED RATING</span>'
         f'<p>Experimental rating from this review sample</p></div>'
         f'<strong>{escape(trust_rating)}{trust_unit}</strong></div>'
         f'<div class="rt-compare-metrics">{metric_html}</div></article>',
@@ -373,7 +373,7 @@ def render_compare_summary(left_product: Product, right_product: Product) -> Non
         st.warning("Review evidence is unavailable for one of these products.")
         return
 
-    section("Comparison results", "RESULT", "Ratings and B2 review themes in one view")
+    section("Comparison results", "RESULT", "Ratings and review themes in one view")
     left_col, right_col = st.columns(2, gap="large")
     for column, item, number in (
         (left_col, left_snapshot, "01"),
@@ -554,7 +554,7 @@ elif st.session_state["page"] == "Explore":
 
             st.markdown(
                 '<div class="rt-micro" style="margin-top:1.2rem">'
-                'B1 / REVIEW RELIABILITY ANALYSIS'
+                'REVIEW RELIABILITY ANALYSIS'
                 '</div>',
                 unsafe_allow_html=True,
             )
@@ -572,25 +572,25 @@ elif st.session_state["page"] == "Explore":
                     '<span>TRUST-ADJUSTED RATING</span>'
                     f'<strong>{reliability.adjusted_rating:.2f}'
                     '<small> / 5</small></strong>'
-                    f'<em>Original B1 sample: {reliability.original_rating:.2f}</em>'
+                    f'<em>Unweighted review mean: {reliability.original_rating:.2f}</em>'
                     '</div>'
                     '<div>'
                     '<span>RATING CHANGE</span>'
                     f'<strong>{rating_delta:+.3f}</strong>'
-                    '<em>Adjusted minus original B1 rating</em>'
+                    '<em>Adjusted rating minus unweighted mean</em>'
                     '</div>'
                     '<div>'
                     '<span>REVIEWS ADJUSTED</span>'
                     f'<strong>{reliability.adjusted_review_count:,}</strong>'
                     f'<em>{reliability.adjusted_review_percentage:.1f}% '
-                    'of B1 analyzed reviews</em>'
+                    'of reviews in the reliability analysis</em>'
                     '</div>'
                     '</div>',
                     unsafe_allow_html=True,
                 )
 
                 st.caption(
-                    "B1 uses review reliability signals to adjust the "
+                    "The reliability analysis uses review signals to adjust the "
                     "contribution of certain reviews. The adjusted rating "
                     "is an experimental sample-based metric, not an "
                     "official Amazon rating or a determination that "
@@ -598,7 +598,7 @@ elif st.session_state["page"] == "Explore":
                 )
             else:
                 st.caption(
-                    "B1 reliability analysis is not available for this product."
+                    "Review reliability analysis is not available for this product."
                 )
 
 

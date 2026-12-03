@@ -122,7 +122,7 @@ def test_ranker_uses_b1_b2_and_cites_reviews():
         cart, eligibility, preferences(), reliability=b1, pros_cons=b2
     )
     assert not warnings
-    assert ranked[0]["rating_source"] == "B1 trust-adjusted"
+    assert ranked[0]["rating_source"] == "Trust-adjusted sample rating"
     assert ranked[0]["citations"][0]["review_id"] == "r-1"
     assert ranked[0]["pros"][0]["label"] == "Reliability"
     assert ranked[0]["cons"] == []
